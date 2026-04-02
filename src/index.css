@@ -1,0 +1,53 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --br-black: #0a0a0a;
+  --br-ink: #111111;
+  --br-muted: #71717a;
+  --br-border: #e4e4e7;
+  --br-surface: #f4f4f5;
+  --br-paper: #fafafa;
+  --br-white: #ffffff;
+  --font-display: 'Archivo Black', sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --radius: 2px;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+  --transition: 0.2s ease;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: var(--br-paper);
+  color: var(--br-black);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+a:hover {
+  opacity: 0.88;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--br-black);
+  outline-offset: 2px;
+}
+
+.br-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
