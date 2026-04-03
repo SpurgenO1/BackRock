@@ -1,5 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { colors } from '../../theme/colors.js'
+import { useQuery } from '@tanstack/react-query'
+import { getDashboardSummary } from '../../api/adminApi.js'
+import { isApiConfigured } from '../../api/config.js'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { adminTheme as t } from '../../styles/adminUI.js'
 import { fonts } from '../../theme/monochrome.js'
 
 const welcome = {
@@ -8,7 +13,7 @@ const welcome = {
 
 const greet = {
   fontSize: '0.95rem',
-  color: colors.textSecondary,
+  color: t.muted,
   margin: '0 0 6px',
 }
 
@@ -16,12 +21,12 @@ const title = {
   fontFamily: fonts.display,
   fontSize: 'clamp(1.5rem, 4vw, 2rem)',
   margin: '0 0 10px',
-  color: colors.textPrimary,
+  color: t.text,
 }
 
 const sub = {
   margin: '0 0 20px',
-  color: colors.textSecondary,
+  color: t.muted,
   fontSize: '0.95rem',
   maxWidth: '36rem',
   lineHeight: 1.55,
@@ -40,8 +45,8 @@ const btn = {
   fontWeight: 700,
   fontSize: '0.875rem',
   textDecoration: 'none',
-  borderRadius: '2px',
-  border: `1px solid ${colors.primaryBlack}`,
+  borderRadius: t.radiusSm,
+  border: `1px solid ${t.border}`,
 }
 
 const kpiGrid = {
@@ -52,10 +57,11 @@ const kpiGrid = {
 }
 
 const kpi = {
-  border: `1px solid ${colors.borderGray}`,
-  background: colors.white,
+  border: `1px solid ${t.border}`,
+  background: t.surface,
   padding: '18px 16px',
-  borderRadius: '2px',
+  borderRadius: t.radiusSm,
+  boxShadow: t.shadowSm,
 }
 
 const kpiLabel = {
@@ -63,7 +69,7 @@ const kpiLabel = {
   fontWeight: 700,
   letterSpacing: '0.1em',
   textTransform: 'uppercase',
-  color: colors.textSecondary,
+  color: t.muted,
   margin: '0 0 8px',
 }
 
@@ -71,7 +77,7 @@ const kpiValue = {
   fontSize: '1.5rem',
   fontWeight: 800,
   margin: 0,
-  color: colors.textPrimary,
+  color: t.text,
 }
 
 const cardGrid = {
@@ -81,14 +87,15 @@ const cardGrid = {
 }
 
 const card = {
-  border: `1px solid ${colors.primaryBlack}`,
-  background: colors.white,
+  border: `1px solid ${t.border}`,
+  background: t.surface,
   padding: '20px 18px',
-  borderRadius: '2px',
+  borderRadius: t.radiusSm,
   textDecoration: 'none',
-  color: colors.textPrimary,
+  color: t.text,
   display: 'block',
-  transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+  boxShadow: t.shadowSm,
 }
 
 const cardTop = {
@@ -108,7 +115,7 @@ const cardKicker = {
   fontSize: '0.65rem',
   fontWeight: 800,
   letterSpacing: '0.14em',
-  color: colors.textSecondary,
+  color: t.muted,
   margin: '0 0 6px',
 }
 
@@ -120,7 +127,7 @@ const cardTitle = {
 
 const cardSub = {
   fontSize: '0.8rem',
-  color: colors.textSecondary,
+  color: t.muted,
   margin: '0 0 12px',
   lineHeight: 1.45,
 }
@@ -137,9 +144,10 @@ const newBadge = {
   fontWeight: 800,
   letterSpacing: '0.12em',
   padding: '4px 8px',
-  border: `1px solid ${colors.primaryBlack}`,
-  background: colors.primaryBlack,
-  color: colors.white,
+  border: `1px solid ${t.accent}`,
+  background: t.accent,
+  color: t.white,
+  borderRadius: '4px',
 }
 
 function ActionCard({ emoji, badge, kicker, title: t, sub: s, to, cta }) {
@@ -173,18 +181,72 @@ function ActionCard({ emoji, badge, kicker, title: t, sub: s, to, cta }) {
   )
 }
 
-export default function Dashboard() {
-  const totalProducts = 76
-  const openOrders = 4
+function fmtMoney(v) {
+  if (v == null || v === '') return '—'
+  const n = Number(v)
+  if (Number.isFinite(n)) {
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n)
+  }
+  return String(v)
+}
 
-  const kpis = [
-    { label: 'Total Products', value: String(totalProducts) },
-    { label: 'Open Orders', value: String(openOrders) },
+export default function Dashboard() {
+  const { me } = useAuth()
+  const [storeId, setStoreId] = useState('')
+
+  const dashQ = useQuery({
+    queryKey: ['dashboard-summary', storeId],
+    queryFn: () =>
+      getDashboardSummary(
+        storeId.trim() ? { store: storeId.trim(), store_id: storeId.trim() } : {},
+      ),
+    enabled: isApiConfigured(),
+  })
+
+  const staticKpis = [
+    { label: 'Total Products', value: '76' },
+    { label: 'Open Orders', value: '4' },
     { label: 'Total Reviews', value: '0' },
     { label: 'POS Bills Today', value: '0' },
     { label: 'POS Revenue Today', value: '₹0.00' },
     { label: 'GST Collected Today', value: '₹0.00' },
   ]
+
+  let kpis = staticKpis
+  if (isApiConfigured() && dashQ.isSuccess && dashQ.data && typeof dashQ.data === 'object') {
+    const d = /** @type {Record<string, unknown>} */ (dashQ.data)
+    const gst = d.gst_today ?? d.gst ?? d.tax_today
+    const gstObj = gst && typeof gst === 'object' ? /** @type {Record<string, unknown>} */ (gst) : null
+    kpis = [
+      {
+        label: 'Total Products',
+        value: String(d.products_count ?? d.product_count ?? d.products ?? '—'),
+      },
+      {
+        label: 'Open Orders',
+        value: String(d.open_orders ?? d.orders_open ?? d.pending_orders ?? '—'),
+      },
+      {
+        label: 'Reviews (pending)',
+        value: String(d.reviews_pending ?? d.pending_reviews ?? d.moderation_queue ?? '—'),
+      },
+      {
+        label: 'POS Bills Today',
+        value: String(d.pos_bills_today ?? d.bills_today ?? '—'),
+      },
+      {
+        label: 'POS Revenue Today',
+        value: fmtMoney(d.pos_revenue_today ?? d.revenue_today),
+      },
+      {
+        label: 'GST Today',
+        value:
+          gstObj && (gstObj.cgst != null || gstObj.igst != null)
+            ? `CGST ${fmtMoney(gstObj.cgst)} · SGST ${fmtMoney(gstObj.sgst)} · IGST ${fmtMoney(gstObj.igst)}`
+            : fmtMoney(typeof gst === 'number' || typeof gst === 'string' ? gst : d.gst_collected_today),
+      },
+    ]
+  }
 
   const cards = [
     {
@@ -235,8 +297,33 @@ export default function Dashboard() {
       badge: 'NEW',
       kicker: 'Analytics & Insights',
       title: 'Dashboard',
-      sub: 'Sales trends, top products, and interactive charts.',
+      sub: 'Sales trends, top products, and reporting payload from the API.',
+      to: '/admin/analytics',
       cta: 'View Dashboard →',
+    },
+    {
+      emoji: '🖨️',
+      kicker: 'POD',
+      title: 'Print queue',
+      sub: 'Print-on-demand jobs and statuses.',
+      to: '/admin/pod-queue',
+      cta: 'Open queue →',
+    },
+    {
+      emoji: '🏭',
+      kicker: 'Vendor',
+      title: 'Custom PO',
+      sub: 'Partner / outsourced line cases.',
+      to: '/admin/vendor-cases',
+      cta: 'View cases →',
+    },
+    {
+      emoji: '💼',
+      kicker: 'B2B',
+      title: 'Price lists',
+      sub: 'Lists, items, groups, and B2B customers.',
+      to: '/admin/price-lists',
+      cta: 'Open B2B →',
     },
     {
       emoji: '🛒',
@@ -251,6 +338,7 @@ export default function Dashboard() {
       kicker: 'Orders',
       title: 'Operations',
       sub: 'Track new orders, update status, and handle issues.',
+      to: '/admin/orders',
       cta: 'View orders →',
     },
     {
@@ -279,6 +367,7 @@ export default function Dashboard() {
       kicker: 'Categories',
       title: 'Structure',
       sub: 'Add and reorganize top‑level and nested categories.',
+      to: '/admin/categories',
       cta: 'Edit categories →',
     },
     {
@@ -342,6 +431,7 @@ export default function Dashboard() {
       kicker: 'Stock Management',
       title: 'Inventory',
       sub: 'View inventory, adjust stock, track history, and manage low stock alerts.',
+      to: '/admin/inventory',
       cta: 'Manage stock →',
     },
     {
@@ -349,7 +439,16 @@ export default function Dashboard() {
       kicker: 'Stock Transfer History',
       title: 'Logs',
       sub: 'View complete history of stock transfers between shops.',
+      to: '/admin/transfers',
       cta: 'View history →',
+    },
+    {
+      emoji: '📈',
+      kicker: 'Sales',
+      title: 'Trends',
+      sub: 'Daily sales from the reporting API.',
+      to: '/admin/sales',
+      cta: 'Sales by day →',
     },
     {
       emoji: '🔐',
@@ -370,7 +469,9 @@ export default function Dashboard() {
   return (
     <div>
       <div style={welcome}>
-        <p style={greet}>Welcome back, TamilselvanAK!</p>
+        <p style={greet}>
+          Welcome back{me?.email || me?.username ? `, ${me.email ?? me.username}` : ', TamilselvanAK'}!
+        </p>
         <h1 style={title}>Admin Panel</h1>
         <p style={sub}>
           Dashboard — manage products, orders, categories and more from one place.
@@ -378,24 +479,55 @@ export default function Dashboard() {
         <div style={actions}>
           <Link
             to="/"
-            style={{ ...btn, background: colors.white, color: colors.textPrimary }}
+            style={{ ...btn, background: t.surface, color: t.text }}
           >
             View storefront
           </Link>
           <Link
             to="/admin/products/add"
-            style={{ ...btn, background: colors.primaryBlack, color: colors.white }}
+            style={{ ...btn, background: t.accent, color: t.white, borderColor: t.accent }}
           >
             + New product
           </Link>
         </div>
       </div>
 
+      {isApiConfigured() ? (
+        <div style={{ marginBottom: '16px', maxWidth: '360px' }}>
+          <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '6px' }}>
+            Store (dashboard + GST cards)
+          </label>
+          <input
+            value={storeId}
+            onChange={(e) => setStoreId(e.target.value)}
+            placeholder="store id — optional"
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              border: `1px solid ${t.border}`,
+              borderRadius: t.radiusSm,
+              fontFamily: 'inherit',
+              boxSizing: 'border-box',
+            }}
+          />
+          {dashQ.isFetching ? (
+            <p style={{ fontSize: '0.8rem', color: t.muted, margin: '8px 0 0' }}>
+              Refreshing summary…
+            </p>
+          ) : null}
+          {dashQ.isError ? (
+            <p style={{ fontSize: '0.8rem', color: '#B91C1C', margin: '8px 0 0' }}>
+              Using static KPIs — API summary unavailable.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div style={kpiGrid}>
         {kpis.map((k) => (
           <div key={k.label} style={kpi}>
             <p style={kpiLabel}>{k.label}</p>
-            <p style={kpiValue}>{k.value}</p>
+            <p style={{ ...kpiValue, fontSize: k.value.length > 18 ? '0.95rem' : '1.5rem' }}>{k.value}</p>
           </div>
         ))}
       </div>

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { products } from '../../utils/data.js'
-import { admin, typeLabel } from '../../styles/adminUI.js'
-import { colors } from '../../theme/colors.js'
+import { admin, adminTheme as t, typeLabel } from '../../styles/adminUI.js'
 
 const headerRow = {
   display: 'flex',
@@ -14,7 +13,7 @@ const headerRow = {
 
 const title = {
   margin: 0,
-  color: colors.textPrimary,
+  color: t.text,
   fontWeight: 700,
   fontSize: '1.75rem',
   letterSpacing: '-0.02em',
@@ -28,11 +27,11 @@ const addBtn = {
 }
 
 const tableWrap = {
-  backgroundColor: colors.white,
+  backgroundColor: t.surface,
   borderRadius: admin.radius,
   boxShadow: admin.shadow,
   overflow: 'hidden',
-  border: `1px solid ${colors.borderGray}`,
+  border: `1px solid ${t.border}`,
 }
 
 const table = {
@@ -45,8 +44,8 @@ const table = {
 const th = {
   textAlign: 'left',
   padding: '16px 20px',
-  backgroundColor: colors.bgLight,
-  color: colors.darkGray,
+  backgroundColor: t.pageMuted,
+  color: t.text,
   fontWeight: 600,
   fontSize: '0.8rem',
   textTransform: 'uppercase',
@@ -56,9 +55,9 @@ const th = {
 
 const td = {
   padding: '16px 20px',
-  color: colors.textPrimary,
+  color: t.text,
   border: 'none',
-  borderTop: `1px solid ${colors.borderGray}`,
+  borderTop: `1px solid ${t.border}`,
   verticalAlign: 'middle',
 }
 
@@ -67,10 +66,10 @@ const ghostBtn = {
   marginRight: '8px',
   fontSize: '0.85rem',
   fontWeight: 600,
-  border: `1px solid ${colors.borderGray}`,
-  borderRadius: '10px',
-  backgroundColor: colors.white,
-  color: colors.darkGray,
+  border: `1px solid ${t.border}`,
+  borderRadius: admin.radiusSm,
+  backgroundColor: t.surface,
+  color: t.text,
   cursor: 'pointer',
   fontFamily: 'inherit',
   transition: 'background-color 0.2s ease, border-color 0.2s ease',
@@ -79,8 +78,9 @@ const ghostBtn = {
 const dangerBtn = {
   ...ghostBtn,
   marginRight: 0,
-  color: '#B91C1C',
+  color: t.danger,
   borderColor: '#FECACA',
+  backgroundColor: t.dangerBg,
 }
 
 function Row({ product, onMouseEnter, onMouseLeave }) {
@@ -91,9 +91,7 @@ function Row({ product, onMouseEnter, onMouseLeave }) {
       style={{ transition: 'background-color 0.2s ease' }}
     >
       <td style={td}>{product.name}</td>
-      <td style={{ ...td, fontWeight: 700, color: colors.primaryBlue }}>
-        ₹{product.price}
-      </td>
+      <td style={{ ...td, fontWeight: 700, color: t.accent }}>₹{product.price}</td>
       <td style={td}>{typeLabel(product.type)}</td>
       <td style={{ ...td, whiteSpace: 'nowrap' }}>
         <button type="button" style={ghostBtn}>
@@ -116,7 +114,7 @@ export default function Products() {
           style={{
             fontSize: '0.875rem',
             fontWeight: 600,
-            color: colors.textSecondary,
+            color: t.muted,
             textDecoration: 'none',
           }}
         >
@@ -154,7 +152,7 @@ export default function Products() {
                 key={p.id}
                 product={p}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = colors.bgLight
+                  e.currentTarget.style.backgroundColor = t.pageMuted
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent'

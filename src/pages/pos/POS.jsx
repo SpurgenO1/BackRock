@@ -1,5 +1,7 @@
 import { memo, useCallback, useMemo, useState } from 'react'
+import { isApiConfigured } from '../../api/config.js'
 import { products } from '../../utils/data.js'
+import POSApi from './POSApi.jsx'
 import { formatRupee, cardShadow, transition, borderRadiusSm } from '../../styles/storeUI.js'
 import { colors } from '../../theme/colors.js'
 
@@ -18,7 +20,7 @@ function getUnitPrice(product) {
   return product.price
 }
 
-export default function POS() {
+function POSLocal() {
   const [search, setSearch] = useState('')
   const [billLines, setBillLines] = useState([])
 
@@ -87,8 +89,8 @@ export default function POS() {
 
   const lightPanel = {
     ...panelBase,
-    backgroundColor: colors.white,
-    border: `1px solid ${PANEL_BORDER}`,
+    backgroundColor: colors.softBlack,
+    border: `1px solid ${colors.darkGray}`,
   }
 
   return (
@@ -220,8 +222,8 @@ export default function POS() {
         <div
           style={{
             padding: '14px 16px',
-            borderBottom: `1px solid ${PANEL_BORDER}`,
-            backgroundColor: colors.bgLight,
+            borderBottom: `1px solid ${colors.darkGray}`,
+            backgroundColor: colors.primaryBlack,
           }}
         >
           <h2
@@ -229,7 +231,7 @@ export default function POS() {
               margin: 0,
               fontSize: '1.05rem',
               fontWeight: 700,
-              color: colors.textPrimary,
+              color: colors.white,
             }}
           >
             Current bill
@@ -244,7 +246,7 @@ export default function POS() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: MUTED,
+                color: colors.textSecondary,
                 fontSize: '0.9rem',
               }}
             >
@@ -265,12 +267,12 @@ export default function POS() {
                       alignItems: 'center',
                       gap: '10px',
                       padding: '10px 8px',
-                      borderBottom: `1px solid ${PANEL_BORDER}`,
+                      borderBottom: `1px solid ${colors.darkGray}`,
                       flexWrap: 'wrap',
                       transition: `background-color ${transition}`,
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = colors.bgLight
+                      e.currentTarget.style.backgroundColor = colors.primaryBlack
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = 'transparent'
@@ -280,7 +282,7 @@ export default function POS() {
                       style={{
                         flex: '1 1 120px',
                         fontWeight: 600,
-                        color: colors.textPrimary,
+                        color: colors.white,
                         fontSize: '0.9rem',
                         minWidth: 0,
                       }}
@@ -308,7 +310,7 @@ export default function POS() {
                           textAlign: 'center',
                           fontWeight: 700,
                           fontSize: '0.9rem',
-                          color: colors.textPrimary,
+                          color: colors.white,
                         }}
                       >
                         {line.qty}
@@ -368,8 +370,8 @@ export default function POS() {
         <div
           style={{
             padding: '14px 16px',
-            borderTop: `1px solid ${PANEL_BORDER}`,
-            backgroundColor: colors.bgLight,
+            borderTop: `1px solid ${colors.darkGray}`,
+            backgroundColor: colors.primaryBlack,
           }}
         >
           <div
@@ -380,7 +382,7 @@ export default function POS() {
               marginBottom: '12px',
             }}
           >
-            <span style={{ fontWeight: 600, color: colors.darkGray, fontSize: '0.9rem' }}>
+            <span style={{ fontWeight: 600, color: colors.textSecondary, fontSize: '0.9rem' }}>
               Total
             </span>
             <span
@@ -399,6 +401,10 @@ export default function POS() {
       </section>
     </div>
   )
+}
+
+export default function POS() {
+  return isApiConfigured() ? <POSApi /> : <POSLocal />
 }
 
 const qtyBtnStyle = {
@@ -468,14 +474,15 @@ const ProductRow = memo(function ProductRow({ product, unitPrice, onAdd }) {
           padding: '8px 12px',
           fontWeight: 700,
           fontSize: '0.75rem',
-          color: colors.white,
-          backgroundColor: btnHover ? ACCENT_HOVER : ACCENT,
-          border: 'none',
+          color: '#0F172A',
+          backgroundColor: '#FFFFFF',
+          border: `1px solid ${btnHover ? '#FFFFFF' : '#E2E8F0'}`,
           borderRadius: '8px',
           cursor: 'pointer',
           fontFamily: 'inherit',
           transform: btnHover ? 'scale(1.02)' : 'scale(1)',
-          transition: `transform ${transition}, background-color ${transition}`,
+          transition: `transform ${transition}, background-color ${transition}, opacity ${transition}`,
+          opacity: btnHover ? 0.92 : 1,
         }}
       >
         Add
@@ -506,14 +513,15 @@ function CheckoutButton({ onClick, disabled }) {
         padding: '12px 16px',
         fontSize: '0.95rem',
         fontWeight: 700,
-        color: colors.white,
-        backgroundColor: disabled ? '#94A3B8' : hover ? ACCENT_HOVER : ACCENT,
-        border: 'none',
+        color: '#0F172A',
+        backgroundColor: disabled ? '#CBD5E1' : '#FFFFFF',
+        border: `1px solid ${disabled ? '#CBD5E1' : '#E2E8F0'}`,
         borderRadius: borderRadiusSm,
         cursor: disabled ? 'not-allowed' : 'pointer',
         fontFamily: 'inherit',
         transform: hover && !disabled ? 'scale(1.02)' : 'scale(1)',
-        transition: `transform ${transition}, background-color ${transition}`,
+        transition: `transform ${transition}, background-color ${transition}, opacity ${transition}`,
+        opacity: disabled ? 0.75 : 1,
       }}
     >
       Checkout

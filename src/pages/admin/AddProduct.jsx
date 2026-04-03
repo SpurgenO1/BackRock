@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { admin } from '../../styles/adminUI.js'
-import { colors } from '../../theme/colors.js'
+import { admin, adminTheme as t } from '../../styles/adminUI.js'
 
 const pageTitle = {
   margin: '0 0 24px',
-  color: colors.textPrimary,
+  color: t.text,
   fontWeight: 700,
   fontSize: '1.5rem',
   textAlign: 'center',
@@ -16,11 +15,11 @@ const formShell = {
   maxWidth: '560px',
   margin: '0 auto',
   padding: '28px 24px',
-  backgroundColor: colors.white,
+  backgroundColor: t.surface,
   borderRadius: admin.radius,
   boxShadow: admin.shadow,
   boxSizing: 'border-box',
-  border: `1px solid ${colors.borderGray}`,
+  border: `1px solid ${t.border}`,
 }
 
 const label = {
@@ -28,7 +27,7 @@ const label = {
   marginBottom: '8px',
   fontSize: '0.9rem',
   fontWeight: 600,
-  color: colors.darkGray,
+  color: t.text,
 }
 
 const fieldGap = { marginBottom: '20px' }
@@ -37,18 +36,19 @@ const input = {
   width: '100%',
   padding: '14px 16px',
   fontSize: '1rem',
-  border: `1px solid ${colors.borderGray}`,
+  border: `1px solid ${t.border}`,
   borderRadius: admin.radiusSm,
   boxSizing: 'border-box',
   outline: 'none',
   transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
   fontFamily: 'inherit',
+  backgroundColor: t.surface,
+  color: t.text,
 }
 
 const select = {
   ...input,
   cursor: 'pointer',
-  backgroundColor: colors.white,
 }
 
 const actions = {
@@ -67,7 +67,7 @@ const submitBtn = {
 }
 
 const secondaryLink = {
-  color: colors.textSecondary,
+  color: t.muted,
   textDecoration: 'none',
   fontSize: '0.95rem',
   fontWeight: 500,
@@ -101,11 +101,11 @@ export default function AddProduct() {
             placeholder="e.g. Phone Case"
             style={input}
             onFocus={(e) => {
-              e.target.style.borderColor = admin.primaryBlue
-              e.target.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.12)'
+              e.target.style.borderColor = t.accent
+              e.target.style.boxShadow = '0 0 0 3px rgba(24, 24, 27, 0.12)'
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = colors.borderGray
+              e.target.style.borderColor = t.border
               e.target.style.boxShadow = 'none'
             }}
           />
@@ -124,11 +124,11 @@ export default function AddProduct() {
             placeholder="499"
             style={input}
             onFocus={(e) => {
-              e.target.style.borderColor = admin.primaryBlue
-              e.target.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.12)'
+              e.target.style.borderColor = t.accent
+              e.target.style.boxShadow = '0 0 0 3px rgba(24, 24, 27, 0.12)'
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = colors.borderGray
+              e.target.style.borderColor = t.border
               e.target.style.boxShadow = 'none'
             }}
           />
@@ -143,11 +143,11 @@ export default function AddProduct() {
             onChange={(e) => setType(e.target.value)}
             style={select}
             onFocus={(e) => {
-              e.target.style.borderColor = admin.primaryBlue
-              e.target.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.12)'
+              e.target.style.borderColor = t.accent
+              e.target.style.boxShadow = '0 0 0 3px rgba(24, 24, 27, 0.12)'
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = colors.borderGray
+              e.target.style.borderColor = t.border
               e.target.style.boxShadow = 'none'
             }}
           >
@@ -173,10 +173,10 @@ export default function AddProduct() {
             to="/admin/products"
             style={secondaryLink}
             onMouseEnter={(e) => {
-              e.currentTarget.style.color = colors.textPrimary
+              e.currentTarget.style.color = t.text
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.color = colors.textSecondary
+              e.currentTarget.style.color = t.muted
             }}
           >
             Cancel

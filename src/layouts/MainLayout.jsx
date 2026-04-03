@@ -1,7 +1,8 @@
 import { Outlet, useLocation, Link } from 'react-router-dom'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreFooter from '../components/StoreFooter.jsx'
-import { colors } from '../theme/colors.js'
+import { colors, gradients } from '../theme/colors.js'
+import { sf } from '../theme/storefront.js'
 
 const storeMain = {
   padding: '0',
@@ -14,8 +15,8 @@ const storeMain = {
 
 const posShell = {
   minHeight: '100vh',
-  backgroundColor: colors.primaryBlack,
-  color: colors.white,
+  background: gradients.darkPremium,
+  color: colors.textPrimary,
   padding: '16px 18px 20px',
   boxSizing: 'border-box',
 }
@@ -27,13 +28,14 @@ const posTopBar = {
 }
 
 const posExitLink = {
-  color: '#d4d4d8',
+  color: colors.textSecondary,
   textDecoration: 'none',
   fontSize: '0.875rem',
   fontWeight: 600,
   padding: '8px 12px',
-  borderRadius: '2px',
-  transition: 'background-color 0.2s ease, color 0.2s ease',
+  borderRadius: '10px',
+  border: '1px solid rgba(0, 245, 255, 0.2)',
+  transition: 'background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease',
 }
 
 export default function MainLayout() {
@@ -53,7 +55,7 @@ export default function MainLayout() {
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent'
-              e.currentTarget.style.color = '#d4d4d8'
+              e.currentTarget.style.color = colors.textSecondary
             }}
           >
             Exit to store
@@ -70,7 +72,7 @@ export default function MainLayout() {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: colors.bgLight,
+        background: sf.pageBg,
       }}
     >
       <StoreHeader variant="store" />

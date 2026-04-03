@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useQuery } from '@tanstack/react-query'
 import ProductCard from '../../components/ProductCard.jsx'
 import {
   products,
@@ -8,8 +9,12 @@ import {
   productsInCategory,
   categoryCount,
 } from '../../utils/data.js'
-import { colors } from '../../theme/colors.js'
+import { listCategories, listProducts } from '../../api/catalog.js'
+import { extractList } from '../../api/normalize.js'
+import { productsFromListResponse } from '../../api/catalogMappers.js'
+import { isApiConfigured } from '../../api/config.js'
 import { fonts } from '../../theme/monochrome.js'
+import { fk, sf } from '../../theme/storefront.js'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -25,10 +30,11 @@ const wrap = {
 const sidebar = {
   position: 'sticky',
   top: '88px',
-  border: `1px solid ${colors.primaryBlack}`,
-  background: colors.white,
+  border: `1px solid ${fk.border}`,
+  background: sf.white,
   padding: '20px 18px',
-  borderRadius: '2px',
+  borderRadius: '4px',
+  boxShadow: sf.shadowCard,
 }
 
 const sideTitle = {
@@ -36,7 +42,7 @@ const sideTitle = {
   fontSize: '0.85rem',
   letterSpacing: '0.08em',
   margin: '0 0 16px',
-  color: colors.textPrimary,
+  color: fk.text,
 }
 
 const catLink = (active) => ({
@@ -46,16 +52,16 @@ const catLink = (active) => ({
   textDecoration: 'none',
   fontSize: '0.875rem',
   fontWeight: 600,
-  color: active ? colors.white : colors.textPrimary,
-  background: active ? colors.primaryBlack : 'transparent',
-  border: `1px solid ${active ? colors.primaryBlack : colors.borderGray}`,
-  borderRadius: '2px',
+  color: active ? sf.white : fk.text,
+  background: active ? fk.blue : 'transparent',
+  border: `1px solid ${active ? fk.blue : fk.border}`,
+  borderRadius: '4px',
 })
 
 const gridStyle = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-  gap: '20px',
+  gap: '16px',
   alignItems: 'stretch',
 }
 
@@ -71,9 +77,10 @@ const toolbar = {
 const selectStyle = {
   padding: '10px 12px',
   fontSize: '0.875rem',
-  border: `1px solid ${colors.primaryBlack}`,
-  borderRadius: '2px',
-  background: colors.white,
+  border: `1px solid ${fk.border}`,
+  borderRadius: '4px',
+  background: sf.white,
+  color: fk.text,
   fontFamily: 'inherit',
   fontWeight: 600,
 }
@@ -83,11 +90,11 @@ function SkeletonCard() {
     <div
       style={{
         height: '320px',
-        border: `1px solid ${colors.borderGray}`,
-        background: `linear-gradient(90deg, ${colors.surface} 25%, ${colors.bgLight} 50%, ${colors.surface} 75%)`,
+        border: `1px solid ${fk.border}`,
+        background: `linear-gradient(90deg, ${sf.pageBg} 25%, ${sf.hoverGray} 50%, ${sf.pageBg} 75%)`,
         backgroundSize: '200% 100%',
         animation: 'br-shimmer 1.2s ease-in-out infinite',
-        borderRadius: '2px',
+        borderRadius: '12px',
       }}
     />
   )
@@ -132,12 +139,14 @@ function ProductGridSection({ filtered, reduce }) {
         style={{
           textAlign: 'center',
           padding: '48px 24px',
-          border: `1px solid ${colors.borderGray}`,
-          background: colors.white,
+          border: `1px solid ${fk.border}`,
+          background: sf.white,
+          borderRadius: '12px',
+          boxShadow: sf.shadowCard,
         }}
       >
-        <p style={{ color: colors.textSecondary }}>No products in this category.</p>
-        <Link to="/products" style={{ color: colors.textPrimary, fontWeight: 700 }}>
+        <p style={{ color: sf.textMuted }}>No products match your filters.</p>
+        <Link to="/products" style={{ color: fk.blue, fontWeight: 700 }}>
           View all
         </Link>
       </div>
@@ -153,7 +162,7 @@ function ProductGridSection({ filtered, reduce }) {
       animate="show"
     >
       {filtered.map((product) => (
-        <motion.div key={product.id} variants={itemVariants} layout={false}>
+        <motion.div key={String(product.id)} variants={itemVariants} layout={false}>
           <ProductCard product={product} />
         </motion.div>
       ))}
@@ -161,22 +170,92 @@ function ProductGridSection({ filtered, reduce }) {
   )
 }
 
+function mapApiCategories(raw) {
+  return extractList(raw).map((c) => {
+    const o = /** @type {Record<string, unknown>} */ (c)
+    const id = o.id ?? o.pk
+    return {
+      slug: o.slug != null ? String(o.slug) : String(id),
+      id,
+      name: String(o.name ?? o.title ?? 'Category'),
+      count: o.product_count ?? o.products_count ?? o.count,
+    }
+  })
+}
+
 export default function Products() {
   const [searchParams] = useSearchParams()
   const category = searchParams.get('category') || ''
+  const search = searchParams.get('search') || ''
+  const page = Number(searchParams.get('page') || '1') || 1
   const [sort, setSort] = useState('relevance')
   const reduce = useReducedMotion()
+  const api = isApiConfigured()
+
+  const catQuery = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => listCategories({ page_size: 500 }),
+    enabled: api,
+  })
+
+  const productQuery = useQuery({
+    queryKey: ['products', { category, search, page, sort }],
+    queryFn: () =>
+      listProducts({
+        category: category || undefined,
+        search: search || undefined,
+        page,
+        ordering:
+          sort === 'price-asc' ? 'price' : sort === 'price-desc' ? '-price' : undefined,
+      }),
+    enabled: api,
+  })
+
+  const apiCategories = useMemo(
+    () => (api && catQuery.data ? mapApiCategories(catQuery.data) : []),
+    [api, catQuery.data],
+  )
+
+  const apiProducts = useMemo(() => {
+    if (!api || !productQuery.data) return []
+    return productsFromListResponse(productQuery.data)
+  }, [api, productQuery.data])
 
   const filtered = useMemo(() => {
+    if (api) {
+      const copy = [...apiProducts]
+      if (sort === 'price-asc') copy.sort((a, b) => a.price - b.price)
+      if (sort === 'price-desc') copy.sort((a, b) => b.price - a.price)
+      return copy
+    }
     let list = productsInCategory(category)
     const copy = [...list]
     if (sort === 'price-asc') copy.sort((a, b) => a.price - b.price)
     if (sort === 'price-desc') copy.sort((a, b) => b.price - a.price)
     return copy
-  }, [category, sort])
+  }, [api, apiProducts, category, sort])
+
+  const apiTotalCount =
+    api &&
+    productQuery.data &&
+    typeof productQuery.data === 'object' &&
+    productQuery.data != null &&
+    'count' in productQuery.data
+      ? Number(/** @type {{ count?: number }} */ (productQuery.data).count)
+      : null
+
+  const totalCount = api
+    ? apiTotalCount != null && !Number.isNaN(apiTotalCount)
+      ? apiTotalCount
+      : filtered.length
+    : category
+      ? categoryCount(category)
+      : products.length
+
+  const loadingGrid = api && (catQuery.isLoading || productQuery.isLoading)
 
   return (
-    <div style={{ width: '100%' }}>
+    <div style={{ width: '100%', background: sf.pageBg }}>
       <style>{`
         @keyframes br-shimmer {
           0% { background-position: 200% 0; }
@@ -198,35 +277,58 @@ export default function Products() {
           <h2 style={sideTitle}>Shop by Categories</h2>
           <Link to="/products" style={catLink(!category)}>
             All products
-            <span style={{ float: 'right', opacity: 0.8 }}>({products.length})</span>
+            <span style={{ float: 'right', opacity: 0.8 }}>
+              ({api ? '—' : products.length})
+            </span>
           </Link>
-          {categoryNav.map((c) => (
-            <Link
-              key={c.slug}
-              to={`/products?category=${c.slug}`}
-              style={catLink(category === c.slug)}
-            >
-              {c.name}
-              <span style={{ float: 'right', opacity: 0.85, fontWeight: 500 }}>
-                ({c.count} items)
-              </span>
-            </Link>
-          ))}
+          {api
+            ? apiCategories.map((c) => (
+                <Link
+                  key={String(c.id ?? c.slug)}
+                  to={`/products?category=${encodeURIComponent(c.slug)}`}
+                  style={catLink(category === c.slug)}
+                >
+                  {c.name}
+                  {c.count != null ? (
+                    <span style={{ float: 'right', opacity: 0.85, fontWeight: 500 }}>
+                      ({c.count} items)
+                    </span>
+                  ) : null}
+                </Link>
+              ))
+            : categoryNav.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={`/products?category=${c.slug}`}
+                  style={catLink(category === c.slug)}
+                >
+                  {c.name}
+                  <span style={{ float: 'right', opacity: 0.85, fontWeight: 500 }}>
+                    ({c.count} items)
+                  </span>
+                </Link>
+              ))}
         </aside>
 
         <div style={{ minWidth: 0 }}>
           <div style={toolbar}>
-            <p style={{ margin: 0, color: colors.textSecondary, fontSize: '0.9rem' }}>
-              {category ? (
+            <p style={{ margin: 0, color: sf.textMuted, fontSize: '0.9rem' }}>
+              {search ? (
                 <>
-                  <strong style={{ color: colors.textPrimary }}>
-                    {categoryNav.find((x) => x.slug === category)?.name ?? category}
+                  <strong style={{ color: fk.text }}>Search:</strong> {search} · {filtered.length} results
+                </>
+              ) : category ? (
+                <>
+                  <strong style={{ color: fk.text }}>
+                    {api
+                      ? apiCategories.find((x) => x.slug === category)?.name ?? category
+                      : categoryNav.find((x) => x.slug === category)?.name ?? category}
                   </strong>
                   {' · '}
-                  {categoryCount(category)} items
+                  {totalCount} items
                 </>
               ) : (
-                <>All categories · {products.length} items</>
+                <>All categories · {api ? `${filtered.length} loaded` : `${products.length} items`}</>
               )}
             </p>
             <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.85rem', fontWeight: 600 }}>
@@ -244,11 +346,21 @@ export default function Products() {
             </label>
           </div>
 
-          <ProductGridSection
-            key={`${category}-${sort}`}
-            filtered={filtered}
-            reduce={reduce}
-          />
+          {api && productQuery.isError ? (
+            <p style={{ color: '#B91C1C', padding: '24px' }}>Could not load products from the API.</p>
+          ) : loadingGrid ? (
+            <div style={gridStyle}>
+              {Array.from({ length: 8 }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </div>
+          ) : (
+            <ProductGridSection
+              key={`${category}-${sort}-${search}-${page}`}
+              filtered={filtered}
+              reduce={reduce}
+            />
+          )}
         </div>
       </div>
     </div>

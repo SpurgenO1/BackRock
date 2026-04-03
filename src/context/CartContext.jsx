@@ -6,6 +6,17 @@ import {
   useMemo,
   useState,
 } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isApiConfigured } from '../api/config.js'
+import {
+  createCartLine,
+  deleteCartLine,
+  deleteCart,
+  fetchCart,
+  patchCartLine,
+} from '../api/cartApi.js'
+import { ApiError } from '../api/http.js'
+import { normalizeCart } from '../api/normalize.js'
 
 const CartContext = createContext(null)
 
@@ -35,7 +46,7 @@ function loadCartFromStorage() {
           typeof item.id !== 'undefined' &&
           item.name &&
           typeof item.price === 'number' &&
-          typeof item.quantity === 'number'
+          typeof item.quantity === 'number',
       )
       .map((item) => ({
         id: item.id,
@@ -52,11 +63,11 @@ function saveCartToStorage(items) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   } catch {
-    /* ignore quota / private mode */
+    /* ignore */
   }
 }
 
-export function CartProvider({ children }) {
+function LocalCartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => loadCartFromStorage())
 
   useEffect(() => {
@@ -91,32 +102,34 @@ export function CartProvider({ children }) {
 
   const removeFromCart = useCallback((productId) => {
     setCartItems((prev) =>
-      prev.filter((i) => String(i.id) !== String(productId))
+      prev.filter((i) => String(i.id) !== String(productId)),
     )
   }, [])
 
-  /** Sets quantity; values below 1 remove the line. */
-  const setQuantity = useCallback((productId, quantity) => {
-    const q = Math.floor(Number(quantity))
-    if (Number.isNaN(q) || q < 1) {
-      removeFromCart(productId)
-      return
-    }
+  const setQuantity = useCallback(
+    (productId, quantity) => {
+      const q = Math.floor(Number(quantity))
+      if (Number.isNaN(q) || q < 1) {
+        removeFromCart(productId)
+        return
+      }
 
-    setCartItems((prev) =>
-      prev.map((item) =>
-        String(item.id) === String(productId) ? { ...item, quantity: q } : item
+      setCartItems((prev) =>
+        prev.map((item) =>
+          String(item.id) === String(productId) ? { ...item, quantity: q } : item,
+        ),
       )
-    )
-  }, [removeFromCart])
+    },
+    [removeFromCart],
+  )
 
   const incrementQuantity = useCallback((productId) => {
     setCartItems((prev) =>
       prev.map((item) =>
         String(item.id) === String(productId)
           ? { ...item, quantity: item.quantity + 1 }
-          : item
-      )
+          : item,
+      ),
     )
   }, [])
 
@@ -129,7 +142,7 @@ export function CartProvider({ children }) {
           if (nextQty < 1) return null
           return { ...item, quantity: nextQty }
         })
-        .filter(Boolean)
+        .filter(Boolean),
     )
   }, [])
 
@@ -139,20 +152,21 @@ export function CartProvider({ children }) {
 
   const totalItems = useMemo(
     () => cartItems.reduce((sum, item) => sum + (item.quantity || 0), 0),
-    [cartItems]
+    [cartItems],
   )
 
   const totalPrice = useMemo(
     () =>
       cartItems.reduce(
         (sum, item) => sum + (item.price || 0) * (item.quantity || 0),
-        0
+        0,
       ),
-    [cartItems]
+    [cartItems],
   )
 
   const value = useMemo(
     () => ({
+      mode: 'local',
       cartItems,
       addToCart,
       removeFromCart,
@@ -162,6 +176,8 @@ export function CartProvider({ children }) {
       clearCart,
       totalItems,
       totalPrice,
+      cartLoading: false,
+      cartError: null,
     }),
     [
       cartItems,
@@ -173,7 +189,7 @@ export function CartProvider({ children }) {
       clearCart,
       totalItems,
       totalPrice,
-    ]
+    ],
   )
 
   return (
@@ -181,8 +197,201 @@ export function CartProvider({ children }) {
   )
 }
 
-/** Hook co-located with provider — standard React context pattern. */
-// eslint-disable-next-line react-refresh/only-export-components -- useCart must live next to CartProvider
+function mapNormalizedToUiLines(norm) {
+  return norm.lines.map((line) => ({
+    id: String(line.variantId),
+    lineId: line.lineId,
+    name: line.name,
+    price: line.price,
+    quantity: line.quantity,
+  }))
+}
+
+function ApiCartProvider({ children }) {
+  const queryClient = useQueryClient()
+
+  const cartQuery = useQuery({
+    queryKey: ['cart'],
+    queryFn: async () => {
+      try {
+        return normalizeCart(await fetchCart())
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) {
+          return normalizeCart({ lines: [] })
+        }
+        throw e
+      }
+    },
+  })
+
+  const norm = useMemo(
+    () => cartQuery.data ?? { lines: [], id: null, raw: null },
+    [cartQuery.data],
+  )
+  const cartItems = useMemo(() => mapNormalizedToUiLines(norm), [norm])
+
+  const invalidate = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['cart'] })
+  }, [queryClient])
+
+  const addLineMut = useMutation({
+    mutationFn: ({ variant, quantity }) =>
+      createCartLine({ variant, quantity: quantity ?? 1 }),
+    onSuccess: invalidate,
+  })
+
+  const patchLineMut = useMutation({
+    mutationFn: ({ lineId, quantity }) => patchCartLine(lineId, { quantity }),
+    onSuccess: invalidate,
+  })
+
+  const deleteLineMut = useMutation({
+    mutationFn: (lineId) => deleteCartLine(lineId),
+    onSuccess: invalidate,
+  })
+
+  const clearMut = useMutation({
+    mutationFn: () => deleteCart(),
+    onSuccess: invalidate,
+  })
+
+  const addToCart = useCallback(
+    (product) => {
+      if (!product || product.id == null) return
+      const payload = {
+        variant: product.variantId ?? product.id,
+        quantity: product.quantity ?? 1,
+      }
+      if (product.design_notes) {
+        payload.design_notes = product.design_notes
+      }
+      addLineMut.mutate(payload)
+    },
+    [addLineMut],
+  )
+
+  const findLine = useCallback(
+    (productId) =>
+      norm.lines.find((l) => String(l.variantId) === String(productId)),
+    [norm.lines],
+  )
+
+  const removeFromCart = useCallback(
+    (productId) => {
+      const line = findLine(productId)
+      if (line?.lineId != null) deleteLineMut.mutate(line.lineId)
+    },
+    [findLine, deleteLineMut],
+  )
+
+  const setQuantity = useCallback(
+    (productId, quantity) => {
+      const q = Math.floor(Number(quantity))
+      const line = findLine(productId)
+      if (!line?.lineId) return
+      if (Number.isNaN(q) || q < 1) {
+        deleteLineMut.mutate(line.lineId)
+        return
+      }
+      patchLineMut.mutate({ lineId: line.lineId, quantity: q })
+    },
+    [findLine, patchLineMut, deleteLineMut],
+  )
+
+  const incrementQuantity = useCallback(
+    (productId) => {
+      const line = findLine(productId)
+      if (!line?.lineId) return
+      patchLineMut.mutate({
+        lineId: line.lineId,
+        quantity: line.quantity + 1,
+      })
+    },
+    [findLine, patchLineMut],
+  )
+
+  const decrementQuantity = useCallback(
+    (productId) => {
+      const line = findLine(productId)
+      if (!line?.lineId) return
+      if (line.quantity <= 1) {
+        deleteLineMut.mutate(line.lineId)
+        return
+      }
+      patchLineMut.mutate({
+        lineId: line.lineId,
+        quantity: line.quantity - 1,
+      })
+    },
+    [findLine, patchLineMut, deleteLineMut],
+  )
+
+  const clearCart = useCallback(() => {
+    clearMut.mutate()
+  }, [clearMut])
+
+  const totalItems = useMemo(
+    () => cartItems.reduce((sum, item) => sum + (item.quantity || 0), 0),
+    [cartItems],
+  )
+
+  const totalPrice = useMemo(
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + (item.price || 0) * (item.quantity || 0),
+        0,
+      ),
+    [cartItems],
+  )
+
+  const cartLoading = cartQuery.isLoading || cartQuery.isFetching
+  const cartError = cartQuery.error
+
+  const value = useMemo(
+    () => ({
+      mode: 'api',
+      cartItems,
+      addToCart,
+      removeFromCart,
+      setQuantity,
+      incrementQuantity,
+      decrementQuantity,
+      clearCart,
+      totalItems,
+      totalPrice,
+      cartLoading,
+      cartError,
+      refetchCart: () => cartQuery.refetch(),
+    }),
+    [
+      cartItems,
+      addToCart,
+      removeFromCart,
+      setQuantity,
+      incrementQuantity,
+      decrementQuantity,
+      clearCart,
+      totalItems,
+      totalPrice,
+      cartLoading,
+      cartError,
+      cartQuery,
+    ],
+  )
+
+  return (
+    <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  )
+}
+
+export function CartProvider({ children }) {
+  if (isApiConfigured()) {
+    return <ApiCartProvider>{children}</ApiCartProvider>
+  }
+  return <LocalCartProvider>{children}</LocalCartProvider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const ctx = useContext(CartContext)
   if (!ctx) {

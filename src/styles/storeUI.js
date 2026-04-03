@@ -1,67 +1,69 @@
 /**
- * Storefront UI tokens — built on theme/colors.js
+ * Storefront UI tokens — primary CTA uses brand blue (see theme/storefront.js).
  */
-import { colors, accent } from '../theme/colors.js'
+import { sf, fk } from '../theme/storefront.js'
 
-export const borderRadius = '2px'
-export const borderRadiusSm = '2px'
-export const cardShadow = '0 2px 10px rgba(0,0,0,0.1)'
-export const transition = '0.2s ease'
+export const borderRadius = '12px'
+export const borderRadiusSm = '10px'
+export const cardShadow = sf.shadowCard
+export const transition = '0.22s cubic-bezier(0.22, 1, 0.36, 1)'
 
 export const theme = {
   card: {
-    background: colors.white,
+    background: sf.white,
     borderRadius,
     boxShadow: cardShadow,
-    padding: '18px 20px',
-    border: `1px solid ${colors.borderGray}`,
-    transition: `box-shadow ${transition}, transform ${transition}`,
+    padding: '20px 22px',
+    border: `1px solid ${fk.border}`,
+    transition: `box-shadow ${transition}, transform ${transition}, border-color ${transition}`,
   },
   buttonPrimary: {
-    background: accent.buttonBg,
-    color: accent.buttonText,
+    background: fk.orange,
+    color: fk.white,
     border: 'none',
     borderRadius: borderRadiusSm,
-    padding: '12px 20px',
+    padding: '12px 22px',
     cursor: 'pointer',
-    fontSize: '0.95rem',
-    fontWeight: 600,
+    fontSize: '0.9375rem',
+    fontWeight: 700,
     fontFamily: 'inherit',
     textDecoration: 'none',
     display: 'inline-block',
     textAlign: 'center',
     boxSizing: 'border-box',
+    boxShadow: '0 1px 2px rgba(40, 116, 240, 0.25)',
     transition: `background-color ${transition}, transform ${transition}, box-shadow ${transition}`,
   },
   buttonSecondary: {
-    background: 'transparent',
-    color: colors.textPrimary,
-    border: `1px solid ${colors.borderGray}`,
+    background: sf.white,
+    color: fk.text,
+    border: `1px solid ${fk.border}`,
     borderRadius: borderRadiusSm,
-    padding: '10px 18px',
+    padding: '11px 20px',
     cursor: 'pointer',
     fontSize: '0.9rem',
     fontWeight: 600,
     fontFamily: 'inherit',
-    transition: `background-color ${transition}, border-color ${transition}`,
+    transition: `background-color ${transition}, border-color ${transition}, box-shadow ${transition}`,
   },
   pageContainer: {
     maxWidth: '1080px',
     margin: '0 auto',
-    padding: '8px 4px 40px',
+    padding: '16px 16px 48px',
   },
   pageTitle: {
-    fontSize: '1.85rem',
+    fontSize: '1.75rem',
     fontWeight: 700,
-    color: colors.textPrimary,
-    margin: '0 0 6px',
-    letterSpacing: '-0.03em',
+    color: sf.text,
+    margin: '0 0 8px',
+    letterSpacing: '-0.025em',
+    lineHeight: 1.2,
   },
   pageSubtitle: {
-    color: colors.textSecondary,
-    margin: '0 0 28px',
-    fontSize: '1rem',
-    lineHeight: 1.5,
+    color: sf.textMuted,
+    margin: '0 0 32px',
+    fontSize: '0.9375rem',
+    lineHeight: 1.55,
   },
 }
 

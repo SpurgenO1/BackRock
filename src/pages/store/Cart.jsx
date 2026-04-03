@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext.jsx'
 import { formatRupee, cardShadow, borderRadius, transition } from '../../styles/storeUI.js'
-import { colors } from '../../theme/colors.js'
+import { fk, sf } from '../../theme/storefront.js'
 
-const PRIMARY = colors.primaryBlue
-const PRIMARY_HOVER = colors.primaryBlueHover
+const CTA = fk.orange
+const CTA_HOVER = fk.orangeHover
 const GAP = '18px'
 const PAD = '18px'
 
@@ -18,10 +18,10 @@ function EmptyCartCTA() {
       style={{
         textAlign: 'center',
         padding: '48px 24px',
-        background: colors.white,
+        background: sf.white,
         borderRadius,
         boxShadow: cardShadow,
-        border: `1px solid ${colors.borderGray}`,
+        border: `1px solid ${sf.border}`,
       }}
     >
       <p
@@ -29,7 +29,7 @@ function EmptyCartCTA() {
           margin: '0 0 24px',
           fontSize: '1.25rem',
           fontWeight: 600,
-          color: colors.textPrimary,
+          color: sf.text,
         }}
       >
         Your cart is empty 🛒
@@ -45,7 +45,7 @@ function EmptyCartCTA() {
         onMouseUp={() => setActive(false)}
         style={{
           ...btnBase,
-          background: hover ? PRIMARY_HOVER : PRIMARY,
+          background: hover ? CTA_HOVER : CTA,
           color: '#fff',
           textDecoration: 'none',
           display: 'inline-block',
@@ -76,11 +76,11 @@ function ActionButton({ children, onClick, disabled, variant = 'primary', style 
   const isPrimary = variant === 'primary'
   const bg = isPrimary
     ? hover
-      ? PRIMARY_HOVER
-      : PRIMARY
+      ? CTA_HOVER
+      : CTA
     : 'transparent'
-  const color = isPrimary ? '#fff' : colors.textPrimary
-  const border = isPrimary ? 'none' : `1px solid ${colors.borderGray}`
+  const color = isPrimary ? '#fff' : sf.text
+  const border = isPrimary ? 'none' : `1px solid ${sf.border}`
 
   return (
     <button
@@ -131,9 +131,9 @@ function IconQtyButton({ children, onClick, disabled, ariaLabel }) {
         width: '40px',
         height: '40px',
         borderRadius: '10px',
-        border: `1px solid ${colors.borderGray}`,
-        background: hover ? colors.surface : colors.white,
-        color: PRIMARY,
+        border: `1px solid ${sf.border}`,
+        background: hover ? sf.hoverGray : sf.white,
+        color: sf.text,
         fontSize: '1.1rem',
         fontWeight: 700,
         cursor: disabled ? 'not-allowed' : 'pointer',
@@ -160,10 +160,28 @@ export default function Cart() {
     decrementQuantity,
     totalPrice,
     totalItems,
+    cartLoading,
   } = useCart()
   const navigate = useNavigate()
 
   const isEmpty = !cartItems || cartItems.length === 0
+
+  if (cartLoading) {
+    return (
+      <div
+        style={{
+          maxWidth: '920px',
+          margin: '0 auto',
+          padding: '48px 20px',
+          textAlign: 'center',
+          color: sf.textMuted,
+          fontWeight: 600,
+        }}
+      >
+        Loading cart…
+      </div>
+    )
+  }
 
   return (
     <>
@@ -203,7 +221,7 @@ export default function Cart() {
             margin: '0 0 8px',
             fontSize: '1.85rem',
             fontWeight: 700,
-            color: colors.textPrimary,
+            color: sf.text,
             letterSpacing: '-0.03em',
             textAlign: 'center',
           }}
@@ -214,7 +232,7 @@ export default function Cart() {
           style={{
             margin: '0 0 28px',
             textAlign: 'center',
-            color: colors.textSecondary,
+            color: sf.textMuted,
             fontSize: '0.95rem',
           }}
         >
@@ -242,14 +260,14 @@ export default function Cart() {
 
                 return (
                   <li
-                    key={String(item.id)}
+                    key={String(item.lineId ?? item.id)}
                     className="cart-item-animate cart-item-card-hover"
                     style={{
-                      background: colors.white,
+                      background: sf.white,
                       borderRadius,
                       boxShadow: cardShadow,
                       padding: PAD,
-                      border: `1px solid ${colors.borderGray}`,
+                      border: `1px solid ${sf.border}`,
                       animationDelay: `${index * 0.07}s`,
                       opacity: 0,
                     }}
@@ -269,7 +287,7 @@ export default function Cart() {
                             margin: '0 0 6px',
                             fontSize: '1.1rem',
                             fontWeight: 700,
-                            color: colors.textPrimary,
+                            color: sf.text,
                           }}
                         >
                           {item.name}
@@ -279,11 +297,11 @@ export default function Cart() {
                             margin: 0,
                             fontSize: '1rem',
                             fontWeight: 600,
-                            color: colors.textSecondary,
+                            color: sf.textMuted,
                           }}
                         >
                           {formatRupee(item.price)} each ·{' '}
-                          <span style={{ color: PRIMARY, fontWeight: 700 }}>
+                          <span style={{ color: fk.blue, fontWeight: 700 }}>
                             {formatRupee(lineTotal)}
                           </span>{' '}
                           line total
@@ -303,10 +321,10 @@ export default function Cart() {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '10px',
-                            background: colors.bgLight,
+                            background: sf.pageBg,
                             padding: '8px 12px',
                             borderRadius: '12px',
-                            border: `1px solid ${colors.borderGray}`,
+                            border: `1px solid ${sf.border}`,
                           }}
                         >
                           <IconQtyButton
@@ -325,7 +343,7 @@ export default function Cart() {
                               textAlign: 'center',
                               fontWeight: 700,
                               fontSize: '1rem',
-                              color: colors.textPrimary,
+                              color: sf.text,
                             }}
                           >
                             {item.quantity}
@@ -356,10 +374,10 @@ export default function Cart() {
               style={{
                 marginTop: GAP,
                 padding: PAD,
-                background: colors.white,
+                background: sf.white,
                 borderRadius,
                 boxShadow: cardShadow,
-                border: `1px solid ${colors.borderGray}`,
+                border: `1px solid ${sf.border}`,
               }}
             >
               <div
@@ -376,7 +394,7 @@ export default function Cart() {
                     style={{
                       margin: '0 0 4px',
                       fontSize: '0.9rem',
-                      color: colors.textSecondary,
+                      color: sf.textMuted,
                       fontWeight: 600,
                     }}
                   >
@@ -387,7 +405,7 @@ export default function Cart() {
                       margin: 0,
                       fontSize: '1.85rem',
                       fontWeight: 800,
-                      color: PRIMARY,
+                      color: fk.text,
                       letterSpacing: '-0.02em',
                     }}
                   >

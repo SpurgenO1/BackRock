@@ -1,31 +1,26 @@
-import { Link } from 'react-router-dom'
-import { colors } from '../theme/colors.js'
+import { Link, useLocation } from 'react-router-dom'
 import { fonts } from '../theme/monochrome.js'
-
-const section = {
-  borderTop: `1px solid ${colors.primaryBlack}`,
-  backgroundColor: colors.white,
-}
+import { fk } from '../theme/storefront.js'
 
 const inner = {
   maxWidth: '1280px',
   margin: '0 auto',
-  padding: '48px 20px 32px',
+  padding: '32px 16px 24px',
   boxSizing: 'border-box',
 }
 
 const grid = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-  gap: '32px 24px',
+  gap: '28px 20px',
 }
 
 const colTitle = {
   fontFamily: fonts.display,
   fontSize: '0.75rem',
   letterSpacing: '0.12em',
-  margin: '0 0 16px',
-  color: colors.textPrimary,
+  margin: '0 0 14px',
+  color: 'rgba(255,255,255,0.95)',
 }
 
 const linkList = {
@@ -38,7 +33,7 @@ const linkList = {
 }
 
 const linkStyle = {
-  color: colors.textSecondary,
+  color: 'rgba(255,255,255,0.82)',
   textDecoration: 'none',
   fontSize: '0.875rem',
   fontWeight: 500,
@@ -47,35 +42,36 @@ const linkStyle = {
 const trustGrid = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-  gap: '20px',
-  marginTop: '40px',
-  paddingTop: '36px',
-  borderTop: `1px solid ${colors.borderGray}`,
+  gap: '16px',
+  marginTop: '28px',
+  paddingTop: '28px',
+  borderTop: '1px solid rgba(255,255,255,0.22)',
 }
 
 const trustItem = {
   textAlign: 'center',
-  padding: '16px 12px',
-  border: `1px solid ${colors.borderGray}`,
-  background: colors.bgLight,
+  padding: '14px 10px',
+  border: '1px solid rgba(255,255,255,0.2)',
+  background: 'rgba(255,255,255,0.08)',
+  borderRadius: '4px',
 }
 
 const office = {
-  marginTop: '40px',
-  paddingTop: '32px',
-  borderTop: `1px solid ${colors.borderGray}`,
+  marginTop: '28px',
+  paddingTop: '24px',
+  borderTop: '1px solid rgba(255,255,255,0.22)',
   fontSize: '0.8rem',
   lineHeight: 1.6,
-  color: colors.textSecondary,
+  color: 'rgba(255,255,255,0.78)',
 }
 
 const copyright = {
-  marginTop: '28px',
-  paddingTop: '24px',
-  borderTop: `1px solid ${colors.borderGray}`,
+  marginTop: '20px',
+  paddingTop: '20px',
+  borderTop: '1px solid rgba(255,255,255,0.22)',
   textAlign: 'center',
-  fontSize: '0.8rem',
-  color: colors.textSecondary,
+  fontSize: '0.75rem',
+  color: 'rgba(255,255,255,0.85)',
 }
 
 function Col({ title, children }) {
@@ -88,8 +84,18 @@ function Col({ title, children }) {
 }
 
 export default function StoreFooter() {
+  const { pathname } = useLocation()
+  const hideTrustOnHome = pathname === '/'
+
   return (
-    <footer style={section}>
+    <footer
+      style={{
+        background: fk.footerBg,
+        color: fk.white,
+        marginTop: 12,
+        borderTop: `1px solid ${fk.footerBorder}`,
+      }}
+    >
       <div style={inner}>
         <div style={grid}>
           <Col title="USEFUL LINKS">
@@ -145,18 +151,22 @@ export default function StoreFooter() {
             <p style={{ ...linkStyle, margin: '0 0 12px', lineHeight: 1.55 }}>
               Support time : 09.30 AM to 06.00 PM (Monday to Saturday)
             </p>
-            <a href="mailto:Contact@backroar.in" style={{ ...linkStyle, color: colors.textPrimary }}>
+            <a
+              href="mailto:Contact@backroar.in"
+              style={{ ...linkStyle, color: fk.yellowTag, fontWeight: 600 }}
+            >
               Contact@backroar.in
             </a>
-            <p style={{ ...colTitle, marginTop: '20px', marginBottom: '10px' }}>Connect with us</p>
+            <p style={{ ...colTitle, marginTop: '18px', marginBottom: '10px' }}>Connect with us</p>
             <div style={{ display: 'flex', gap: '10px' }}>
               <span
                 style={{
                   ...linkStyle,
-                  border: `1px solid ${colors.borderGray}`,
+                  border: '1px solid rgba(255,255,255,0.35)',
                   padding: '6px 12px',
                   fontSize: '0.75rem',
                   fontWeight: 700,
+                  borderRadius: '4px',
                 }}
               >
                 FB
@@ -164,10 +174,11 @@ export default function StoreFooter() {
               <span
                 style={{
                   ...linkStyle,
-                  border: `1px solid ${colors.borderGray}`,
+                  border: '1px solid rgba(255,255,255,0.35)',
                   padding: '6px 12px',
                   fontSize: '0.75rem',
                   fontWeight: 700,
+                  borderRadius: '4px',
                 }}
               >
                 IG
@@ -176,25 +187,34 @@ export default function StoreFooter() {
           </Col>
         </div>
 
-        <div style={trustGrid}>
-          {[
-            { icon: '🚚', title: 'Free Shipping', sub: 'On orders over ₹999' },
-            { icon: '↩️', title: '7-Day Return', sub: 'Hassle-free exchanges' },
-            { icon: '🔒', title: 'Secure Checkout', sub: 'Payments protected' },
-            { icon: '⭐', title: 'Top Quality', sub: 'Premium materials' },
-          ].map((t) => (
-            <div key={t.title} style={trustItem}>
-              <div style={{ fontSize: '1.5rem', marginBottom: '8px' }} aria-hidden>
-                {t.icon}
+        {!hideTrustOnHome ? (
+          <div style={trustGrid}>
+            {[
+              { icon: '🚚', title: 'Free Shipping', sub: 'On orders over ₹999' },
+              { icon: '↩️', title: '7-Day Return', sub: 'Hassle-free exchanges' },
+              { icon: '🔒', title: 'Secure Checkout', sub: 'Payments protected' },
+              { icon: '⭐', title: 'Top Quality', sub: 'Premium materials' },
+            ].map((t) => (
+              <div key={t.title} style={trustItem}>
+                <div style={{ fontSize: '1.4rem', marginBottom: '6px' }} aria-hidden>
+                  {t.icon}
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: fk.white }}>{t.title}</div>
+                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.75)', marginTop: '4px' }}>
+                  {t.sub}
+                </div>
               </div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: colors.textPrimary }}>{t.title}</div>
-              <div style={{ fontSize: '0.8rem', color: colors.textSecondary, marginTop: '4px' }}>{t.sub}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : null}
 
-        <div style={office}>
-          <strong style={{ color: colors.textPrimary, display: 'block', marginBottom: '8px' }}>
+        <div
+          style={{
+            ...office,
+            ...(hideTrustOnHome ? { marginTop: '24px', paddingTop: '24px' } : {}),
+          }}
+        >
+          <strong style={{ color: fk.white, display: 'block', marginBottom: '8px', fontSize: '0.875rem' }}>
             REGISTERED OFFICE ADDRESS:
           </strong>
           BackRoar
@@ -206,7 +226,12 @@ export default function StoreFooter() {
           Ahmedabad Gujarat - 382350
         </div>
 
-        <p style={copyright}>Copyright 2025 © Backroar.in</p>
+        <p style={copyright}>
+          <strong style={{ display: 'block', fontSize: '0.875rem', marginBottom: 6, color: fk.white }}>
+            BackRoar — Premium mobile covers &amp; accessories
+          </strong>
+          Free delivery · Secure payments · Easy returns · Copyright 2025 © BackRoar.in
+        </p>
       </div>
     </footer>
   )

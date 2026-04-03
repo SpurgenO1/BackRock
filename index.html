@@ -7,13 +7,134 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
       rel="stylesheet"
     />
-    <title>BackRoar — Mobile accessories</title>
+    <title>BackRoar — Premium mobile covers &amp; cases</title>
+    <style>
+      #br-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: #0b0b0b;
+        transition: background-color 0.75s ease, opacity 0.45s ease, visibility 0.45s ease;
+        overflow: hidden;
+      }
+      #br-splash.br-splash--light {
+        background: #fafafa;
+      }
+      #br-splash.br-splash--exiting {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #br-splash.br-splash--done {
+        display: none !important;
+      }
+      #br-splash #br-lion-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #br-splash-fallback {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+      #br-splash-fallback img {
+        width: min(140px, 28vw);
+        height: auto;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        opacity: 0;
+        transform: scale(0.88);
+        transition:
+          opacity 0.6s cubic-bezier(0.19, 1, 0.22, 1),
+          transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+      #br-splash-fallback.br-splash-fallback--active img {
+        opacity: 1;
+        transform: scale(1);
+        animation: br-splash-pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes br-splash-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.04);
+        }
+      }
+      #br-splash-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(1.05);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: clamp(2rem, 7vw, 4.5rem);
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-indent: 0.2em;
+        opacity: 0;
+        filter: blur(16px);
+        transition:
+          opacity 0.9s cubic-bezier(0.19, 1, 0.22, 1),
+          filter 0.9s cubic-bezier(0.19, 1, 0.22, 1),
+          letter-spacing 1s cubic-bezier(0.19, 1, 0.22, 1),
+          transform 1s cubic-bezier(0.19, 1, 0.22, 1),
+          color 0.5s ease;
+        pointer-events: none;
+        mix-blend-mode: difference;
+        color: #fff;
+        text-align: center;
+        white-space: nowrap;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #br-splash.br-splash--light #br-splash-text {
+        mix-blend-mode: normal;
+        color: #18181b;
+      }
+      #br-splash-text.visible {
+        opacity: 1;
+        filter: blur(0);
+        letter-spacing: 0.12em;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      #br-splash-tagline {
+        font-size: clamp(0.65rem, 2vw, 0.8rem);
+        font-weight: 500;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        margin-top: 0.75rem;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1) 0.15s;
+      }
+      #br-splash-text.visible #br-splash-tagline {
+        opacity: 0.72;
+        transform: translateY(0);
+      }
+    </style>
   </head>
   <body>
+    <div id="br-splash" aria-busy="true" aria-label="Loading">
+      <canvas id="br-lion-canvas" width="300" height="300" aria-hidden="true"></canvas>
+      <div id="br-splash-fallback" hidden>
+        <img src="/lion-run/fallback-logo.jpeg" width="280" height="280" alt="" decoding="async" />
+      </div>
+      <div id="br-splash-text">
+        BACKROAR
+        <span id="br-splash-tagline">Premium covers &amp; cases</span>
+      </div>
+    </div>
     <div id="root"></div>
+    <script src="/br-lion-loader.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

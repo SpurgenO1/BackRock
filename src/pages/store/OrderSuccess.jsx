@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { colors } from '../../theme/colors.js'
+import { fk, sf } from '../../theme/storefront.js'
 import { cardShadow, transition, borderRadius } from '../../styles/storeUI.js'
 
-const PRIMARY = colors.primaryBlue
-const PRIMARY_HOVER = colors.primaryBlueHover
+const CTA = fk.orange
+const CTA_HOVER = fk.orangeHover
 
 export default function OrderSuccess() {
   const { id } = useParams()
@@ -35,10 +35,10 @@ export default function OrderSuccess() {
           maxWidth: '520px',
           width: '100%',
           textAlign: 'center',
-          background: colors.white,
+          background: sf.white,
           borderRadius,
           padding: '44px 32px 40px',
-          border: `1px solid ${colors.borderGray}`,
+          border: `1px solid ${sf.border}`,
           boxShadow: cardShadow,
           opacity: visible ? 1 : 0,
           transform: visible ? 'translateY(0)' : 'translateY(12px)',
@@ -60,7 +60,7 @@ export default function OrderSuccess() {
             margin: '0 0 12px',
             fontSize: '1.75rem',
             fontWeight: 800,
-            color: colors.textPrimary,
+            color: sf.text,
             letterSpacing: '-0.03em',
           }}
         >
@@ -70,7 +70,7 @@ export default function OrderSuccess() {
           style={{
             margin: '0 0 28px',
             fontSize: '1.05rem',
-            color: colors.textSecondary,
+            color: sf.textMuted,
             lineHeight: 1.55,
           }}
         >
@@ -81,9 +81,9 @@ export default function OrderSuccess() {
           style={{
             margin: '0 0 28px',
             padding: '16px 20px',
-            background: colors.bgLight,
+            background: sf.pageBg,
             borderRadius: borderRadius,
-            border: `1px solid ${colors.borderGray}`,
+            border: `1px solid ${sf.border}`,
           }}
         >
           <p
@@ -93,7 +93,7 @@ export default function OrderSuccess() {
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
-              color: colors.textSecondary,
+              color: sf.textMuted,
             }}
           >
             Order ID
@@ -103,7 +103,7 @@ export default function OrderSuccess() {
               margin: 0,
               fontSize: '1.15rem',
               fontWeight: 800,
-              color: PRIMARY,
+              color: fk.blue,
               fontFamily: 'ui-monospace, monospace',
               wordBreak: 'break-all',
             }}
@@ -128,7 +128,7 @@ export default function OrderSuccess() {
             boxSizing: 'border-box',
             padding: '15px 24px',
             borderRadius: borderRadius,
-            background: btnHover ? PRIMARY_HOVER : PRIMARY,
+            background: btnHover ? CTA_HOVER : CTA,
             color: '#fff',
             fontWeight: 700,
             fontSize: '1rem',
