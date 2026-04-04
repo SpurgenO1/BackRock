@@ -1,4 +1,4 @@
-import { ApiError, apiRequest } from './http.js'
+import { apiRequest } from './http.js'
 import { paths } from './paths.js'
 import { buildQuery } from './catalog.js'
 
@@ -6,37 +6,38 @@ export async function staffListOrders(params = {}) {
   return apiRequest(`${paths.staffOrders}${buildQuery(params)}`, { method: 'GET' })
 }
 
-/** @param {string|number} id */
-export async function staffGetOrder(id) {
-  return apiRequest(`${paths.staffOrders}${id}/`, { method: 'GET' })
+/** @param {string|number} orderNumber */
+export async function staffGetOrder(orderNumber) {
+  return apiRequest(`${paths.staffOrders}${encodeURIComponent(String(orderNumber))}/`, {
+    method: 'GET',
+  })
 }
 
 /**
- * @param {string|number} id
- * @param {Record<string, unknown>} body
+ * @param {string|number} orderNumber
+ * @param {Record<string, unknown>} body — PatchedStaffOrderStatusRequest ({ status })
  */
-export async function staffPatchOrder(id, body) {
-  return apiRequest(`${paths.staffOrders}${id}/`, { method: 'PATCH', body })
+export async function staffPatchOrderStatus(orderNumber, body) {
+  return apiRequest(
+    `${paths.staffOrders}${encodeURIComponent(String(orderNumber))}/status/`,
+    { method: 'PATCH', body },
+  )
 }
 
 /**
- * Order line update — tries nested URL first (common DRF pattern).
- * @param {string|number} orderId
  * @param {string|number} lineId
- * @param {Record<string, unknown>} body
+ * @param {Record<string, unknown>} body — PatchedStaffOrderLineFulfillmentRequest
  */
-export async function staffPatchOrderLine(orderId, lineId, body) {
-  try {
-    return await apiRequest(
-      `${paths.staffOrders}${orderId}/lines/${lineId}/`,
-      { method: 'PATCH', body },
-    )
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 404) {
-      return apiRequest(`${paths.staffOrders}lines/${lineId}/`, { method: 'PATCH', body })
-    }
-    throw e
-  }
+export async function staffPatchOrderLine(lineId, body) {
+  return apiRequest(`${paths.staffOrderLines}${lineId}/`, { method: 'PATCH', body })
+}
+
+/** @param {string|number} orderNumber */
+export async function staffIssueInvoice(orderNumber) {
+  return apiRequest(
+    `${paths.staffOrders}${encodeURIComponent(String(orderNumber))}/issue-invoice/`,
+    { method: 'POST' },
+  )
 }
 
 export async function staffListPrintJobs(params = {}) {

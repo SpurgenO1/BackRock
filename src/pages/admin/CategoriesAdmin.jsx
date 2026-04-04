@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { listCategories } from '../../api/catalog.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
 
 function Row({ c, depth = 0 }) {
@@ -35,31 +36,45 @@ export default function CategoriesAdmin() {
     enabled: isApiConfigured(),
   })
 
+  const sub =
+    'Tree from GET /categories/. Drag-and-drop reorder can plug in here when the API supports ordering.'
+
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="Categories" subtitle={sub}>
         <p style={{ color: t.muted }}>API not configured.</p>
-        <Link to="/admin" style={{ fontWeight: 700 }}>← Dashboard</Link>
-      </div>
+        <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
+          ← Dashboard
+        </Link>
+      </AdminPageShell>
     )
   }
 
-  if (q.isLoading) return <p>Loading…</p>
-  if (q.isError) return <p style={{ color: '#B91C1C' }}>Could not load categories.</p>
+  if (q.isLoading) {
+    return (
+      <AdminPageShell title="Categories" subtitle={sub}>
+        <p style={{ color: t.muted }}>Loading…</p>
+      </AdminPageShell>
+    )
+  }
+
+  if (q.isError) {
+    return (
+      <AdminPageShell title="Categories" subtitle={sub}>
+        <p style={{ color: '#B91C1C' }}>Could not load categories.</p>
+      </AdminPageShell>
+    )
+  }
 
   const flat = extractList(q.data)
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0 }}>Categories</h1>
-      <p style={{ color: t.muted, maxWidth: '40rem' }}>
-        Tree from <code>GET /categories/</code>. Drag-and-drop reorder can plug in here when the API supports ordering.
-      </p>
-      <ul style={{ marginTop: '24px', padding: 0 }}>
+    <AdminPageShell title="Categories" subtitle={sub}>
+      <ul style={{ marginTop: '8px', padding: 0 }}>
         {flat.map((c) => (
           <Row key={String(c.id ?? c.pk)} c={c} />
         ))}
       </ul>
-    </div>
+    </AdminPageShell>
   )
 }

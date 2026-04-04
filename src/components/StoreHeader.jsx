@@ -131,12 +131,26 @@ export default function StoreHeader({ variant = 'store' }) {
         >
           <span>{loading && isApiConfigured() ? '…' : displayName || 'Staff'}</span>
           {showAdminNav ? (
-            <Link
-              to="/admin"
-              style={{ color: adminChrome.white, fontWeight: 600, textDecoration: 'underline' }}
-            >
-              Admin
-            </Link>
+            <>
+              <Link
+                to="/pos"
+                style={{ color: adminChrome.white, fontWeight: 600, textDecoration: 'underline' }}
+              >
+                POS billing
+              </Link>
+              <Link
+                to="/admin/sales"
+                style={{ color: adminChrome.white, fontWeight: 600, textDecoration: 'underline' }}
+              >
+                Sales
+              </Link>
+              <Link
+                to="/admin"
+                style={{ color: adminChrome.white, fontWeight: 600, textDecoration: 'underline' }}
+              >
+                Admin
+              </Link>
+            </>
           ) : null}
         </div>
       </header>
@@ -194,7 +208,17 @@ export default function StoreHeader({ variant = 'store' }) {
               flexShrink: 0,
             }}
           >
-            {menuOpen ? '×' : '☰'}
+            {menuOpen ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <rect x="4" y="6" width="16" height="2" rx="1" />
+                <rect x="4" y="11" width="16" height="2" rx="1" />
+                <rect x="4" y="16" width="16" height="2" rx="1" />
+              </svg>
+            )}
           </motion.button>
 
           <Link

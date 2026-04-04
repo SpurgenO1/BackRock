@@ -32,8 +32,8 @@ export function AuthProvider({ children }) {
   const loading = Boolean(isApiConfigured() && hasToken && meQuery.isPending)
 
   const login = useCallback(
-    async (usernameOrEmail, password) => {
-      const data = await obtainToken(usernameOrEmail, password)
+    async (email, password) => {
+      const data = await obtainToken(email, password)
       const access = data.access
       const refresh = data.refresh
       if (!access) throw new Error('No access token in response')

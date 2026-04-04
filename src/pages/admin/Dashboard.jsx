@@ -4,33 +4,9 @@ import { useQuery } from '@tanstack/react-query'
 import { getDashboardSummary } from '../../api/adminApi.js'
 import { isApiConfigured } from '../../api/config.js'
 import { useAuth } from '../../context/AuthContext.jsx'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
-import { fonts } from '../../theme/monochrome.js'
-
-const welcome = {
-  marginBottom: '28px',
-}
-
-const greet = {
-  fontSize: '0.95rem',
-  color: t.muted,
-  margin: '0 0 6px',
-}
-
-const title = {
-  fontFamily: fonts.display,
-  fontSize: 'clamp(1.5rem, 4vw, 2rem)',
-  margin: '0 0 10px',
-  color: t.text,
-}
-
-const sub = {
-  margin: '0 0 20px',
-  color: t.muted,
-  fontSize: '0.95rem',
-  maxWidth: '36rem',
-  lineHeight: 1.55,
-}
+import { retail } from '../../theme/storePageChrome.js'
 
 const actions = {
   display: 'flex',
@@ -106,9 +82,20 @@ const cardTop = {
   marginBottom: '10px',
 }
 
-const cardEmoji = {
-  fontSize: '1.35rem',
-  lineHeight: 1,
+const markWrap = {
+  width: 44,
+  height: 44,
+  borderRadius: 14,
+  background: retail.btnGradient,
+  color: t.white,
+  display: 'grid',
+  placeItems: 'center',
+  fontWeight: 800,
+  fontSize: '0.7rem',
+  letterSpacing: '-0.02em',
+  flexShrink: 0,
+  boxShadow: '0 2px 10px rgba(230, 81, 0, 0.22)',
+  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
 }
 
 const cardKicker = {
@@ -150,32 +137,98 @@ const newBadge = {
   borderRadius: '4px',
 }
 
-function ActionCard({ emoji, badge, kicker, title: t, sub: s, to, cta }) {
+function KpiTile({ label, value }) {
+  const [hover, setHover] = useState(false)
+  return (
+    <div
+      style={{
+        ...kpi,
+        borderColor: hover ? t.accent : t.border,
+        transform: hover ? 'translateY(-3px)' : 'translateY(0)',
+        boxShadow: hover ? t.shadowMd : t.shadowSm,
+        transition: `transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease`,
+        cursor: 'default',
+      }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <p style={kpiLabel}>{label}</p>
+      <p style={{ ...kpiValue, fontSize: value.length > 18 ? '0.95rem' : '1.5rem' }}>{value}</p>
+    </div>
+  )
+}
+
+function deriveMark(heading, kicker) {
+  const a = String(kicker || '')
+    .split(/\s+/)
+    .filter(Boolean)
+  if (a.length >= 2) return `${a[0][0] ?? ''}${a[1][0] ?? ''}`.toUpperCase().slice(0, 3)
+  const w = String(heading || '').replace(/[^a-zA-Z0-9]/g, '')
+  return w.slice(0, 2).toUpperCase() || 'BR'
+}
+
+function ActionCard({ mark: markProp, badge, kicker, title: heading, sub: s, to, cta }) {
+  const [hover, setHover] = useState(false)
+  const mark = markProp ?? deriveMark(heading, kicker)
+  const interactive = Boolean(to)
+
+  const shell = {
+    ...card,
+    cursor: interactive ? 'pointer' : 'default',
+    transform: interactive && hover ? 'translateY(-5px)' : 'translateY(0)',
+    boxShadow: interactive && hover ? t.shadowMd : t.shadowSm,
+    borderColor: interactive && hover ? t.accent : t.border,
+  }
+
+  const markStyle = {
+    ...markWrap,
+    transform: interactive && hover ? 'scale(1.06)' : 'scale(1)',
+    boxShadow:
+      interactive && hover
+        ? '0 4px 16px rgba(230, 81, 0, 0.35)'
+        : markWrap.boxShadow,
+  }
+
   const body = (
     <>
       <div style={cardTop}>
-        <span style={cardEmoji} aria-hidden>
-          {emoji}
+        <span style={markStyle} aria-hidden>
+          {mark}
         </span>
         {badge ? <span style={newBadge}>{badge}</span> : null}
       </div>
       <p style={cardKicker}>{kicker}</p>
-      <h3 style={cardTitle}>{t}</h3>
+      <h3 style={cardTitle}>{heading}</h3>
       <p style={cardSub}>{s}</p>
-      <span style={{ ...cardCta, opacity: to ? 1 : 0.75 }}>{cta}</span>
+      <span
+        style={{
+          ...cardCta,
+          color: interactive ? t.accent : t.muted,
+          opacity: interactive ? 1 : 0.8,
+        }}
+      >
+        {cta}
+      </span>
     </>
   )
 
   if (to) {
     return (
-      <Link to={to} style={card}>
+      <Link
+        to={to}
+        style={shell}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+      >
         {body}
       </Link>
     )
   }
 
   return (
-    <div style={{ ...card, cursor: 'default' }} role="group">
+    <div style={shell} role="group">
       {body}
     </div>
   )
@@ -250,237 +303,237 @@ export default function Dashboard() {
 
   const cards = [
     {
-      emoji: '🧾',
+      mark: 'POS',
       kicker: 'POS Billing',
       title: 'Sales',
       sub: 'Select shop and start billing with keyboard shortcuts.',
       to: '/pos',
-      cta: 'Open POS →',
+      cta: 'Open POS',
     },
     {
-      emoji: '❓',
+      mark: 'HP',
       kicker: 'Help & Info',
       title: 'Support',
       sub: 'Read clear instructions for every admin button and workflow.',
-      cta: 'View Help →',
+      to: '/admin/support',
+      cta: 'Open support',
     },
     {
-      emoji: '👤',
+      mark: 'US',
       kicker: 'Staff',
       title: 'Users',
       sub: 'Create and manage staff accounts.',
-      cta: 'Manage staff →',
+      to: '/admin/users',
+      cta: 'Manage users',
     },
     {
-      emoji: '🔢',
-      kicker: 'Counters',
+      mark: 'ST',
+      kicker: 'Environment',
       title: 'Setup',
-      sub: 'Manage store counters with PINs and activation.',
-      cta: 'Manage counters →',
+      sub: 'Environment checklist, store defaults, and credentials.',
+      to: '/admin/setup',
+      cta: 'Open setup',
     },
     {
-      emoji: '🏪',
+      mark: 'LO',
       kicker: 'Stores',
       title: 'Locations',
       sub: 'Manage store branches and details.',
-      cta: 'Manage stores →',
+      cta: 'Manage stores (API)',
     },
     {
-      emoji: '📦',
+      mark: 'MV',
       kicker: 'Stock Transfer',
-      title: 'Inventory',
+      title: 'Moves',
       sub: 'Move stock between shops with logging and checks.',
-      cta: 'Transfer stock →',
+      to: '/admin/transfers',
+      cta: 'Transfers',
     },
     {
-      emoji: '📊',
+      mark: 'AN',
       badge: 'NEW',
       kicker: 'Analytics & Insights',
-      title: 'Dashboard',
+      title: 'Insights',
       sub: 'Sales trends, top products, and reporting payload from the API.',
       to: '/admin/analytics',
-      cta: 'View Dashboard →',
+      cta: 'View analytics',
     },
     {
-      emoji: '🖨️',
+      mark: 'PQ',
       kicker: 'POD',
       title: 'Print queue',
       sub: 'Print-on-demand jobs and statuses.',
       to: '/admin/pod-queue',
-      cta: 'Open queue →',
+      cta: 'Open queue',
     },
     {
-      emoji: '🏭',
+      mark: 'VD',
       kicker: 'Vendor',
       title: 'Custom PO',
       sub: 'Partner / outsourced line cases.',
       to: '/admin/vendor-cases',
-      cta: 'View cases →',
+      cta: 'View cases',
     },
     {
-      emoji: '💼',
+      mark: 'B2',
       kicker: 'B2B',
       title: 'Price lists',
       sub: 'Lists, items, groups, and B2B customers.',
       to: '/admin/price-lists',
-      cta: 'Open B2B →',
+      cta: 'Open B2B',
     },
     {
-      emoji: '🛒',
+      mark: 'CT',
       kicker: 'Products',
       title: 'Catalog',
       sub: 'Manage catalog, stock, pricing, and featured items.',
       to: '/admin/products',
-      cta: 'Go to products →',
+      cta: 'Go to products',
     },
     {
-      emoji: '📋',
+      mark: 'OP',
       kicker: 'Orders',
       title: 'Operations',
       sub: 'Track new orders, update status, and handle issues.',
       to: '/admin/orders',
-      cta: 'View orders →',
+      cta: 'View orders',
     },
     {
-      emoji: '🖨️',
+      mark: 'SR',
       kicker: 'POS Orders',
-      title: 'Sales',
+      title: 'Sales report',
       sub: 'Browse and reprint POS bills with filters.',
-      cta: 'POS orders →',
+      to: '/admin/sales',
+      cta: 'Sales by day',
     },
     {
-      emoji: '🧾',
+      mark: 'GS',
       kicker: 'GST Report',
       title: 'Compliance',
       sub: 'Daily/monthly GST summaries with CSV export.',
-      cta: 'View GST →',
+      cta: 'GST (API)',
     },
     {
-      emoji: '↩️',
+      mark: 'RT',
       kicker: 'Returns',
-      title: 'After‑sales',
+      title: 'After-sales',
       sub: 'Process returns and update store stock.',
-      cta: 'Create return →',
+      cta: 'Returns (API)',
     },
     {
-      emoji: '📁',
+      mark: 'CA',
       kicker: 'Categories',
       title: 'Structure',
-      sub: 'Add and reorganize top‑level and nested categories.',
+      sub: 'Add and reorganize top-level and nested categories.',
       to: '/admin/categories',
-      cta: 'Edit categories →',
+      cta: 'Edit categories',
     },
     {
-      emoji: '📂',
+      mark: 'SC',
       kicker: 'Subcategories',
       title: 'Structure',
       sub: 'Manage mobile case types, gadgets types and other subcategories.',
-      cta: 'Manage subcategories →',
+      cta: 'Subcategories (API)',
     },
     {
-      emoji: '🏷️',
+      mark: 'BR',
       kicker: 'Brands',
       title: 'Catalog',
       sub: 'Maintain brands, logos, and sort order.',
-      cta: 'Manage brands →',
+      cta: 'Brands (API)',
     },
     {
-      emoji: '📱',
+      mark: 'MD',
       kicker: 'Phone Models',
       title: 'Filters',
       sub: 'Map devices to brands for precise product filters.',
-      cta: 'Configure models →',
+      cta: 'Models (API)',
     },
     {
-      emoji: '🎟️',
+      mark: 'CP',
       kicker: 'Coupons',
       title: 'Marketing',
       sub: 'Create and manage discount codes for promotions.',
-      cta: 'Manage coupons →',
+      cta: 'Coupons (API)',
     },
     {
-      emoji: '🖼️',
+      mark: 'IM',
       kicker: 'Image Manager',
       title: 'Media',
       sub: 'Upload, sort, and mark primary product images.',
-      cta: 'Open media →',
+      cta: 'Media (API)',
     },
     {
-      emoji: '⭐',
+      mark: 'RV',
       kicker: 'Reviews',
       title: 'Trust',
       sub: 'Approve, hide, or remove customer reviews.',
-      cta: 'Moderate reviews →',
+      cta: 'Reviews (API)',
     },
     {
-      emoji: '🕐',
+      mark: 'AT',
       kicker: 'My Attendance',
       title: 'Personal',
       sub: 'View your attendance records and check in/out.',
-      cta: 'My attendance →',
+      cta: 'Attendance (API)',
     },
     {
-      emoji: '📅',
+      mark: 'HR',
       kicker: 'Attendance Management',
       title: 'HR',
       sub: 'Mark attendance, view reports, and manage staff attendance records.',
-      cta: 'Manage attendance →',
+      cta: 'HR attendance (API)',
     },
     {
-      emoji: '📊',
+      mark: 'SK',
       kicker: 'Stock Management',
       title: 'Inventory',
       sub: 'View inventory, adjust stock, track history, and manage low stock alerts.',
       to: '/admin/inventory',
-      cta: 'Manage stock →',
+      cta: 'Manage stock',
     },
     {
-      emoji: '📜',
+      mark: 'TH',
       kicker: 'Stock Transfer History',
       title: 'Logs',
       sub: 'View complete history of stock transfers between shops.',
       to: '/admin/transfers',
-      cta: 'View history →',
+      cta: 'View history',
     },
     {
-      emoji: '📈',
+      mark: 'TD',
       kicker: 'Sales',
       title: 'Trends',
       sub: 'Daily sales from the reporting API.',
       to: '/admin/sales',
-      cta: 'Sales by day →',
+      cta: 'Sales by day',
     },
     {
-      emoji: '🔐',
+      mark: 'RL',
       kicker: 'Roles & Permissions',
       title: 'Security',
       sub: 'Manage roles, assign permissions, and control access levels.',
-      cta: 'Manage roles →',
+      cta: 'Roles (API)',
     },
     {
-      emoji: '💰',
+      mark: 'FI',
       kicker: 'Income & Expense',
       title: 'Finance',
       sub: 'Track income, record expenses, and generate financial reports.',
-      cta: 'View finances →',
+      cta: 'Finance (API)',
     },
   ]
 
+  const userLabel = me?.email ?? me?.username ?? 'there'
+
   return (
-    <div>
-      <div style={welcome}>
-        <p style={greet}>
-          Welcome back{me?.email || me?.username ? `, ${me.email ?? me.username}` : ', TamilselvanAK'}!
-        </p>
-        <h1 style={title}>Admin Panel</h1>
-        <p style={sub}>
-          Dashboard — manage products, orders, categories and more from one place.
-        </p>
+    <AdminPageShell
+      title="Dashboard"
+      subtitle={`Command center for catalog, orders, and in-store billing. Signed in as ${userLabel}.`}
+      contain={false}
+      actions={
         <div style={actions}>
-          <Link
-            to="/"
-            style={{ ...btn, background: t.surface, color: t.text }}
-          >
+          <Link to="/" style={{ ...btn, background: t.surface, color: t.text }}>
             View storefront
           </Link>
           <Link
@@ -490,8 +543,8 @@ export default function Dashboard() {
             + New product
           </Link>
         </div>
-      </div>
-
+      }
+    >
       {isApiConfigured() ? (
         <div style={{ marginBottom: '16px', maxWidth: '360px' }}>
           <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '6px' }}>
@@ -525,10 +578,7 @@ export default function Dashboard() {
 
       <div style={kpiGrid}>
         {kpis.map((k) => (
-          <div key={k.label} style={kpi}>
-            <p style={kpiLabel}>{k.label}</p>
-            <p style={{ ...kpiValue, fontSize: k.value.length > 18 ? '0.95rem' : '1.5rem' }}>{k.value}</p>
-          </div>
+          <KpiTile key={k.label} label={k.label} value={k.value} />
         ))}
       </div>
 
@@ -537,7 +587,6 @@ export default function Dashboard() {
           <ActionCard key={i} {...c} />
         ))}
       </div>
-
-    </div>
+    </AdminPageShell>
   )
 }

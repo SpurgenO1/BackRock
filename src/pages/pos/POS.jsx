@@ -2,15 +2,10 @@ import { memo, useCallback, useMemo, useState } from 'react'
 import { isApiConfigured } from '../../api/config.js'
 import { products } from '../../utils/data.js'
 import POSApi from './POSApi.jsx'
-import { formatRupee, cardShadow, transition, borderRadiusSm } from '../../styles/storeUI.js'
-import { colors } from '../../theme/colors.js'
+import { formatRupee } from '../../styles/storeUI.js'
+import { pos, posPanel, posHeader, posInputStyle } from '../../styles/posUI.js'
 
 const isB2B = true
-
-const ACCENT = colors.primaryBlue
-const ACCENT_HOVER = colors.primaryBlueHover
-const PANEL_BORDER = colors.borderGray
-const MUTED = colors.textSecondary
 
 function getUnitPrice(product) {
   if (!product) return 0
@@ -62,9 +57,9 @@ function POSLocal() {
     setBillLines((prev) =>
       prev
         .map((l) =>
-          l.productId === productId ? { ...l, qty: l.qty + delta } : l
+          l.productId === productId ? { ...l, qty: l.qty + delta } : l,
         )
-        .filter((l) => l.qty >= 1)
+        .filter((l) => l.qty >= 1),
     )
   }, [])
 
@@ -77,29 +72,17 @@ function POSLocal() {
     window.alert(`Order placed: ${formatRupee(total)} (${billLines.length} line(s))`)
   }, [billLines.length, total])
 
-  const panelBase = {
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: colors.softBlack,
-    borderRadius: borderRadiusSm,
-    border: `1px solid ${colors.darkGray}`,
-    overflow: 'hidden',
-    boxShadow: cardShadow,
-  }
-
-  const lightPanel = {
-    ...panelBase,
-    backgroundColor: colors.softBlack,
-    border: `1px solid ${colors.darkGray}`,
-  }
+  const inputBase = posInputStyle()
 
   return (
     <div
       style={{
         display: 'flex',
-        gap: '14px',
+        gap: '18px',
         width: '100%',
-        minHeight: 'calc(100vh - 56px)',
+        maxWidth: '1320px',
+        margin: '0 auto',
+        minHeight: 'calc(100vh - 120px)',
         boxSizing: 'border-box',
         alignItems: 'stretch',
       }}
@@ -122,31 +105,37 @@ function POSLocal() {
           flex: '0 0 38%',
           maxWidth: '38%',
           minWidth: 0,
-          ...panelBase,
+          ...posPanel(),
         }}
         className="pos-search-col"
       >
-        <div
-          style={{
-            padding: '14px 16px',
-            borderBottom: `1px solid ${colors.darkGray}`,
-            backgroundColor: colors.primaryBlack,
-          }}
-        >
+        <div style={posHeader()}>
           <h2
+            className="br-display"
             style={{
-              margin: '0 0 8px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: MUTED,
-              textTransform: 'uppercase',
+              margin: '0 0 6px',
+              fontSize: 'clamp(1.05rem, 2.2vw, 1.25rem)',
+              fontWeight: 800,
+              color: pos.text,
+              letterSpacing: '-0.02em',
             }}
           >
             Product search
           </h2>
+          <p
+            style={{
+              margin: '0 0 4px',
+              fontSize: '0.65rem',
+              fontWeight: 800,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: pos.muted,
+            }}
+          >
+            Demo catalogue
+          </p>
           {isB2B && (
-            <p style={{ margin: '0 0 10px', fontSize: '0.72rem', color: ACCENT }}>
+            <p style={{ margin: '0 0 12px', fontSize: '0.8rem', fontWeight: 700, color: pos.accent }}>
               B2B pricing active
             </p>
           )}
@@ -157,24 +146,13 @@ function POSLocal() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search products"
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: '10px 12px',
-              fontSize: '0.95rem',
-              border: `1px solid ${colors.darkGray}`,
-              borderRadius: borderRadiusSm,
-              outline: 'none',
-              backgroundColor: colors.softBlack,
-              color: colors.white,
-              transition: `border-color ${transition}`,
-            }}
+            style={inputBase}
             onFocus={(e) => {
-              e.target.style.borderColor = ACCENT
-              e.target.style.boxShadow = '0 0 0 2px rgba(37, 99, 235, 0.25)'
+              e.target.style.borderColor = pos.accent
+              e.target.style.boxShadow = '0 0 0 3px rgba(230, 81, 0, 0.18)'
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = colors.darkGray
+              e.target.style.borderColor = pos.border
               e.target.style.boxShadow = 'none'
             }}
           />
@@ -183,10 +161,11 @@ function POSLocal() {
           style={{
             listStyle: 'none',
             margin: 0,
-            padding: '8px',
+            padding: '12px',
             overflowY: 'auto',
             flex: 1,
             maxHeight: 'min(70vh, 560px)',
+            background: pos.listWell,
           }}
         >
           {filteredProducts.map((p) => (
@@ -200,10 +179,10 @@ function POSLocal() {
           {filteredProducts.length === 0 && (
             <li
               style={{
-                padding: '20px 12px',
+                padding: '28px 12px',
                 textAlign: 'center',
-                color: MUTED,
-                fontSize: '0.88rem',
+                color: pos.muted,
+                fontSize: '0.9rem',
               }}
             >
               No products match
@@ -216,41 +195,43 @@ function POSLocal() {
         style={{
           flex: '1 1 62%',
           minWidth: 0,
-          ...lightPanel,
+          ...posPanel(),
         }}
       >
-        <div
-          style={{
-            padding: '14px 16px',
-            borderBottom: `1px solid ${colors.darkGray}`,
-            backgroundColor: colors.primaryBlack,
-          }}
-        >
+        <div style={posHeader()}>
           <h2
+            className="br-display"
             style={{
               margin: 0,
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              color: colors.white,
+              fontSize: 'clamp(1.05rem, 2.2vw, 1.25rem)',
+              fontWeight: 800,
+              color: pos.text,
+              letterSpacing: '-0.02em',
             }}
           >
             Current bill
           </h2>
+          <p style={{ margin: '6px 0 0', fontSize: '0.8rem', color: pos.muted }}>
+            Adjust quantities or remove lines before checkout.
+          </p>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '8px 10px', minHeight: '200px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', minHeight: '200px', background: pos.white }}>
           {billLines.length === 0 ? (
             <div
               style={{
-                minHeight: '180px',
+                minHeight: '200px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: colors.textSecondary,
-                fontSize: '0.9rem',
+                color: pos.muted,
+                fontSize: '0.95rem',
+                border: `1px dashed ${pos.border}`,
+                borderRadius: pos.radiusSm,
+                background: pos.listWell,
               }}
             >
-              No items added yet
+              No items added yet — pick products on the left
             </div>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -266,23 +247,21 @@ function POSLocal() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
-                      padding: '10px 8px',
-                      borderBottom: `1px solid ${colors.darkGray}`,
+                      padding: '12px 10px',
+                      marginBottom: '8px',
+                      borderRadius: pos.radiusSm,
+                      border: `1px solid ${pos.border}`,
+                      background: pos.white,
                       flexWrap: 'wrap',
-                      transition: `background-color ${transition}`,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = colors.primaryBlack
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent'
+                      transition: `box-shadow ${pos.transition}`,
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
                     }}
                   >
                     <span
                       style={{
                         flex: '1 1 120px',
-                        fontWeight: 600,
-                        color: colors.white,
+                        fontWeight: 700,
+                        color: pos.text,
                         fontSize: '0.9rem',
                         minWidth: 0,
                       }}
@@ -306,11 +285,11 @@ function POSLocal() {
                       </button>
                       <span
                         style={{
-                          minWidth: '26px',
+                          minWidth: '28px',
                           textAlign: 'center',
-                          fontWeight: 700,
+                          fontWeight: 800,
                           fontSize: '0.9rem',
-                          color: colors.white,
+                          color: pos.text,
                         }}
                       >
                         {line.qty}
@@ -326,11 +305,11 @@ function POSLocal() {
                     </div>
                     <span
                       style={{
-                        fontWeight: 700,
-                        color: ACCENT,
-                        minWidth: '80px',
+                        fontWeight: 800,
+                        color: pos.accent,
+                        minWidth: '88px',
                         textAlign: 'right',
-                        fontSize: '0.88rem',
+                        fontSize: '0.9rem',
                         marginLeft: 'auto',
                       }}
                     >
@@ -340,22 +319,15 @@ function POSLocal() {
                       type="button"
                       onClick={() => removeItem(line.productId)}
                       style={{
-                        padding: '6px 10px',
+                        padding: '8px 12px',
                         fontSize: '0.72rem',
-                        fontWeight: 600,
-                        color: colors.white,
-                        backgroundColor: '#DC2626',
-                        border: 'none',
+                        fontWeight: 700,
+                        color: pos.danger,
+                        backgroundColor: pos.dangerBg,
+                        border: `1px solid #FECACA`,
                         borderRadius: '8px',
                         cursor: 'pointer',
                         fontFamily: 'inherit',
-                        transition: `opacity ${transition}`,
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.opacity = '0.9'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.opacity = '1'
                       }}
                     >
                       Remove
@@ -369,9 +341,9 @@ function POSLocal() {
 
         <div
           style={{
-            padding: '14px 16px',
-            borderTop: `1px solid ${colors.darkGray}`,
-            backgroundColor: colors.primaryBlack,
+            padding: '16px 18px',
+            borderTop: `1px solid ${pos.border}`,
+            background: pos.footerWash,
           }}
         >
           <div
@@ -379,18 +351,18 @@ function POSLocal() {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'baseline',
-              marginBottom: '12px',
+              marginBottom: '14px',
             }}
           >
-            <span style={{ fontWeight: 600, color: colors.textSecondary, fontSize: '0.9rem' }}>
+            <span style={{ fontWeight: 700, color: pos.muted, fontSize: '0.8rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               Total
             </span>
             <span
               style={{
-                fontSize: '1.45rem',
+                fontSize: 'clamp(1.5rem, 3vw, 1.85rem)',
                 fontWeight: 800,
-                color: ACCENT,
-                letterSpacing: '-0.02em',
+                color: pos.accent,
+                letterSpacing: '-0.03em',
               }}
             >
               {formatRupee(total)}
@@ -408,25 +380,24 @@ export default function POS() {
 }
 
 const qtyBtnStyle = {
-  width: '34px',
-  height: '34px',
+  width: '36px',
+  height: '36px',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  border: `1px solid ${colors.borderGray}`,
-  borderRadius: '8px',
-  backgroundColor: colors.white,
+  border: `1px solid ${pos.border}`,
+  borderRadius: '10px',
+  backgroundColor: pos.white,
   cursor: 'pointer',
-  fontSize: '1rem',
-  fontWeight: 700,
-  color: colors.primaryBlue,
+  fontSize: '1.05rem',
+  fontWeight: 800,
+  color: pos.accent,
   fontFamily: 'inherit',
-  transition: `transform ${transition}, border-color ${transition}`,
+  transition: `transform ${pos.transition}, border-color ${pos.transition}, background ${pos.transition}`,
 }
 
 const ProductRow = memo(function ProductRow({ product, unitPrice, onAdd }) {
   const [hover, setHover] = useState(false)
-  const [btnHover, setBtnHover] = useState(false)
 
   return (
     <li
@@ -436,23 +407,24 @@ const ProductRow = memo(function ProductRow({ product, unitPrice, onAdd }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '8px',
-        padding: '8px 10px',
-        marginBottom: '4px',
-        borderRadius: borderRadiusSm,
-        backgroundColor: hover ? 'rgba(37, 99, 235, 0.12)' : colors.primaryBlack,
-        border: `1px solid ${hover ? ACCENT : colors.darkGray}`,
-        transition: `background-color ${transition}, border-color ${transition}`,
+        gap: '10px',
+        padding: '12px 12px',
+        marginBottom: '8px',
+        borderRadius: pos.radiusSm,
+        backgroundColor: pos.white,
+        border: `1px solid ${hover ? pos.accent : pos.border}`,
+        boxShadow: hover ? '0 4px 14px rgba(230, 81, 0, 0.12)' : '0 1px 2px rgba(0,0,0,0.04)',
+        transition: `border-color ${pos.transition}, box-shadow ${pos.transition}`,
       }}
     >
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 600, color: colors.white, fontSize: '0.88rem' }}>
+        <div style={{ fontWeight: 700, color: pos.text, fontSize: '0.9rem', lineHeight: 1.35 }}>
           {product.name}
         </div>
-        <div style={{ fontSize: '0.8rem', color: MUTED, marginTop: '2px' }}>
-          <span style={{ color: ACCENT, fontWeight: 700 }}>{formatRupee(unitPrice)}</span>
+        <div style={{ fontSize: '0.82rem', color: pos.muted, marginTop: '4px' }}>
+          <span style={{ color: pos.accent, fontWeight: 800 }}>{formatRupee(unitPrice)}</span>
           {isB2B && (
-            <span style={{ textDecoration: 'line-through', marginLeft: '8px', color: MUTED }}>
+            <span style={{ textDecoration: 'line-through', marginLeft: '10px', color: pos.muted }}>
               {formatRupee(product.price)}
             </span>
           )}
@@ -461,28 +433,20 @@ const ProductRow = memo(function ProductRow({ product, unitPrice, onAdd }) {
       <button
         type="button"
         onClick={() => onAdd(product.id)}
-        onMouseEnter={() => setBtnHover(true)}
-        onMouseLeave={() => setBtnHover(false)}
-        onMouseDown={(e) => {
-          e.currentTarget.style.transform = 'scale(0.96)'
-        }}
-        onMouseUp={(e) => {
-          e.currentTarget.style.transform = btnHover ? 'scale(1.02)' : 'scale(1)'
-        }}
         style={{
           flexShrink: 0,
-          padding: '8px 12px',
-          fontWeight: 700,
+          padding: '10px 16px',
+          fontWeight: 800,
           fontSize: '0.75rem',
-          color: '#0F172A',
-          backgroundColor: '#FFFFFF',
-          border: `1px solid ${btnHover ? '#FFFFFF' : '#E2E8F0'}`,
-          borderRadius: '8px',
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase',
+          color: '#fff',
+          background: pos.gradient,
+          border: 'none',
+          borderRadius: '10px',
           cursor: 'pointer',
           fontFamily: 'inherit',
-          transform: btnHover ? 'scale(1.02)' : 'scale(1)',
-          transition: `transform ${transition}, background-color ${transition}, opacity ${transition}`,
-          opacity: btnHover ? 0.92 : 1,
+          boxShadow: pos.shadowCta,
         }}
       >
         Add
@@ -492,36 +456,32 @@ const ProductRow = memo(function ProductRow({ product, unitPrice, onAdd }) {
 })
 
 function CheckoutButton({ onClick, disabled }) {
-  const [hover, setHover] = useState(false)
-
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onMouseDown={(e) => {
-        if (!disabled) e.currentTarget.style.transform = 'scale(0.98)'
-      }}
-      onMouseUp={(e) => {
-        e.currentTarget.style.transform =
-          disabled ? 'scale(1)' : hover ? 'scale(1.02)' : 'scale(1)'
-      }}
       style={{
         width: '100%',
-        padding: '12px 16px',
-        fontSize: '0.95rem',
-        fontWeight: 700,
-        color: '#0F172A',
-        backgroundColor: disabled ? '#CBD5E1' : '#FFFFFF',
-        border: `1px solid ${disabled ? '#CBD5E1' : '#E2E8F0'}`,
-        borderRadius: borderRadiusSm,
+        padding: '14px 18px',
+        fontSize: '1rem',
+        fontWeight: 800,
+        letterSpacing: '0.04em',
+        color: '#fff',
+        background: disabled ? pos.muted : pos.gradient,
+        border: 'none',
+        borderRadius: pos.radiusSm,
         cursor: disabled ? 'not-allowed' : 'pointer',
         fontFamily: 'inherit',
-        transform: hover && !disabled ? 'scale(1.02)' : 'scale(1)',
-        transition: `transform ${transition}, background-color ${transition}, opacity ${transition}`,
-        opacity: disabled ? 0.75 : 1,
+        boxShadow: disabled ? 'none' : pos.shadowCta,
+        opacity: disabled ? 0.55 : 1,
+        transition: `opacity ${pos.transition}, transform ${pos.transition}`,
+      }}
+      onMouseEnter={(e) => {
+        if (!disabled) e.currentTarget.style.transform = 'translateY(-1px)'
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = ''
       }}
     >
       Checkout

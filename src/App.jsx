@@ -26,6 +26,9 @@ import StaffOrderDetail from './pages/admin/StaffOrderDetail.jsx'
 import InventoryStock from './pages/admin/InventoryStock.jsx'
 import StockTransfers from './pages/admin/StockTransfers.jsx'
 import SalesReport from './pages/admin/SalesReport.jsx'
+import SupportAdmin from './pages/admin/SupportAdmin.jsx'
+import UsersAdmin from './pages/admin/UsersAdmin.jsx'
+import SetupAdmin from './pages/admin/SetupAdmin.jsx'
 import POS from './pages/pos/POS.jsx'
 import Orders from './pages/account/Orders.jsx'
 import OrderDetail from './pages/account/OrderDetail.jsx'
@@ -109,6 +112,9 @@ export default function App() {
             <Route path="inventory" element={<InventoryStock />} />
             <Route path="transfers" element={<StockTransfers />} />
             <Route path="sales" element={<SalesReport />} />
+            <Route path="support" element={<SupportAdmin />} />
+            <Route path="users" element={<UsersAdmin />} />
+            <Route path="setup" element={<SetupAdmin />} />
           </Route>
         </Routes>
       </CartProvider>

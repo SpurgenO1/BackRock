@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom'
 import { listStockItems } from '../../api/inventoryApi.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
+
+const sub = 'Low-stock thresholds and per-store quantities follow your API fields.'
 
 export default function InventoryStock() {
   const q = useQuery({
@@ -14,31 +17,38 @@ export default function InventoryStock() {
 
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="Inventory" subtitle={sub}>
         <p style={{ color: t.muted }}>Set VITE_API_BASE_URL for stock.</p>
-        <Link to="/admin" style={{ fontWeight: 700 }}>← Dashboard</Link>
-      </div>
+        <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
+          ← Dashboard
+        </Link>
+      </AdminPageShell>
     )
   }
 
-  if (q.isLoading) return <p>Loading…</p>
+  if (q.isLoading) {
+    return (
+      <AdminPageShell title="Stock items" subtitle={sub}>
+        <p style={{ color: t.muted }}>Loading…</p>
+      </AdminPageShell>
+    )
+  }
+
   if (q.isError) {
     return (
-      <p style={{ color: '#B91C1C' }}>
-        Could not load <code>stock-items/</code>. Confirm the endpoint exists.
-      </p>
+      <AdminPageShell title="Stock items" subtitle={sub}>
+        <p style={{ color: '#B91C1C' }}>
+          Could not load <code>stock-items/</code>. Confirm the endpoint exists.
+        </p>
+      </AdminPageShell>
     )
   }
 
   const rows = extractList(q.data)
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0 }}>Stock items</h1>
-      <p style={{ color: t.muted }}>
-        Low-stock thresholds and per-store quantities follow your API fields.
-      </p>
-      <div style={{ marginTop: '20px', overflowX: 'auto' }}>
+    <AdminPageShell title="Stock items" subtitle={sub}>
+      <div style={{ marginTop: '8px', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
           <thead>
             <tr style={{ borderBottom: `2px solid ${t.accent}` }}>
@@ -52,15 +62,15 @@ export default function InventoryStock() {
             {rows.map((row) => {
               const o = /** @type {Record<string, unknown>} */ (row)
               const id = o.id ?? o.pk
-              const v = o.variant && typeof o.variant === 'object'
-                ? /** @type {Record<string, unknown>} */ (o.variant)
-                : null
+              const v =
+                o.variant && typeof o.variant === 'object'
+                  ? /** @type {Record<string, unknown>} */ (o.variant)
+                  : null
               const label = String(v?.sku ?? v?.name ?? o.sku ?? id)
               const qty = o.quantity_on_hand ?? o.qty ?? o.quantity
               const store = o.store ?? o.store_id
               const low =
-                o.low_stock_threshold != null &&
-                Number(qty) <= Number(o.low_stock_threshold)
+                o.low_stock_threshold != null && Number(qty) <= Number(o.low_stock_threshold)
               return (
                 <tr
                   key={String(id)}
@@ -81,7 +91,6 @@ export default function InventoryStock() {
           </tbody>
         </table>
       </div>
-      {rows.length === 0 ? <p style={{ marginTop: '16px' }}>No rows returned.</p> : null}
-    </div>
+    </AdminPageShell>
   )
 }

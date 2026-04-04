@@ -1,7 +1,15 @@
+/**
+ * Paths under `VITE_API_BASE_URL` (must include `/api/v1`, no trailing slash).
+ * Aligned with `openapi/backroar-api.yaml`.
+ */
 /** @type {const} */
 export const paths = {
+  apiRoot: '/',
   authToken: '/auth/token/',
   authRefresh: '/auth/token/refresh/',
+  authRegister: '/auth/register/',
+  authPasswordReset: '/auth/password/reset/',
+  authPasswordResetConfirm: '/auth/password/reset/confirm/',
   me: '/me/',
   categories: '/categories/',
   brands: '/brands/',
@@ -15,9 +23,10 @@ export const paths = {
   addresses: '/addresses/',
   checkout: '/checkout/',
   orders: '/orders/',
-  reviews: '/reviews/',
-  wishlist: '/wishlist/',
+  productReviews: '/product-reviews/',
+  wishlistItems: '/wishlist-items/',
   staffOrders: '/staff-orders/',
+  staffOrderLines: '/staff-order-lines/',
   staffPrintJobs: '/staff-print-jobs/',
   staffVendorLineCases: '/staff-vendor-line-cases/',
   priceLists: '/price-lists/',

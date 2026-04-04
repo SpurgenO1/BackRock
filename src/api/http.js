@@ -1,4 +1,4 @@
-import { getApiBase } from './config.js'
+import { getApiBase, getFetchCredentials } from './config.js'
 import { getOrCreateCartSessionId } from './cartSession.js'
 
 const ACCESS = 'br_access_token'
@@ -52,10 +52,12 @@ async function doRefresh() {
   const rt = getRefreshToken()
   if (!base || !rt) return false
   const url = `${base}/auth/token/refresh/`
+  const creds = getFetchCredentials()
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refresh: rt }),
+    ...(creds ? { credentials: creds } : {}),
   })
   if (!res.ok) {
     clearTokens()
@@ -129,10 +131,11 @@ export async function apiRequest(path, options = {}) {
     }
   }
 
+  const defaultCreds = getFetchCredentials()
   const init = {
     method,
     headers,
-    credentials: options.credentials,
+    credentials: options.credentials ?? defaultCreds,
     signal: options.signal,
     cache: options.cache,
     redirect: options.redirect,

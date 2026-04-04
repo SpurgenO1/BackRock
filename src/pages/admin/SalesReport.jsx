@@ -4,8 +4,12 @@ import { Link } from 'react-router-dom'
 import { getSalesByDay } from '../../api/adminApi.js'
 import { extractList } from '../../api/normalize.js'
 import { getDefaultStoreId, isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
 import { formatRupee } from '../../styles/storeUI.js'
+
+const subtitle =
+  'GET /reports/sales-by-day/ — payload shape varies; table uses a list extract or raw JSON fallback.'
 
 export default function SalesReport() {
   const [storeId, setStoreId] = useState(() => {
@@ -26,10 +30,12 @@ export default function SalesReport() {
 
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="Sales report" subtitle={subtitle}>
         <p style={{ color: t.muted }}>Configure the API for sales reporting.</p>
-        <Link to="/admin" style={{ fontWeight: 700 }}>← Dashboard</Link>
-      </div>
+        <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
+          ← Dashboard
+        </Link>
+      </AdminPageShell>
     )
   }
 
@@ -41,22 +47,18 @@ export default function SalesReport() {
     rows.length === 0
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0 }}>Sales by day</h1>
-      <p style={{ color: t.muted }}>
-        <code>GET /reports/sales-by-day/</code> — shape varies; table below uses list or raw JSON.
-      </p>
-      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '16px', fontWeight: 600 }}>
+    <AdminPageShell title="Sales by day" subtitle={subtitle}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 600, flexWrap: 'wrap' }}>
         Store
         <input
           value={storeId}
           onChange={(e) => setStoreId(e.target.value)}
           placeholder="optional store id"
-          style={{ padding: '8px 10px', fontFamily: 'inherit', border: `1px solid ${t.border}` }}
+          style={{ padding: '8px 10px', fontFamily: 'inherit', border: `1px solid ${t.border}`, borderRadius: t.radiusSm }}
         />
       </label>
 
-      {q.isLoading ? <p style={{ marginTop: '20px' }}>Loading…</p> : null}
+      {q.isLoading ? <p style={{ marginTop: '20px', color: t.muted }}>Loading…</p> : null}
       {q.isError ? (
         <p style={{ color: '#B91C1C', marginTop: '20px' }}>Endpoint missing or forbidden.</p>
       ) : null}
@@ -111,6 +113,6 @@ export default function SalesReport() {
           {JSON.stringify(q.data, null, 2)}
         </pre>
       ) : null}
-    </div>
+    </AdminPageShell>
   )
 }

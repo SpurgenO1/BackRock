@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { fk, sf } from '../../theme/storefront.js'
+import StorePageShell from '../../components/StorePageShell.jsx'
+import { sf } from '../../theme/storefront.js'
+import { retail } from '../../theme/storePageChrome.js'
 import { cardShadow, transition, borderRadius } from '../../styles/storeUI.js'
-
-const CTA = fk.orange
-const CTA_HOVER = fk.orangeHover
 
 export default function OrderSuccess() {
   const { id } = useParams()
@@ -20,68 +19,57 @@ export default function OrderSuccess() {
   }, [])
 
   return (
-    <div
-      style={{
-        minHeight: '60vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '40px 20px 56px',
-        boxSizing: 'border-box',
-      }}
+    <StorePageShell
+      title="Thank you"
+      tagline="We've received your order and will process it shortly."
+      breadcrumb={[
+        { to: '/', label: 'Home' },
+        { to: '/products', label: 'Products' },
+        { label: 'Order confirmed' },
+      ]}
     >
       <div
         style={{
-          maxWidth: '520px',
-          width: '100%',
+          maxWidth: '480px',
+          margin: '0 auto',
           textAlign: 'center',
-          background: sf.white,
+          background: sf.pageBg,
           borderRadius,
-          padding: '44px 32px 40px',
+          padding: '32px 28px 28px',
           border: `1px solid ${sf.border}`,
           boxShadow: cardShadow,
           opacity: visible ? 1 : 0,
-          transform: visible ? 'translateY(0)' : 'translateY(12px)',
+          transform: visible ? 'translateY(0)' : 'translateY(10px)',
           transition: `opacity ${transition}, transform ${transition}`,
         }}
       >
-        <p
+        <div
           style={{
-            margin: '0 0 12px',
-            fontSize: '3rem',
-            lineHeight: 1,
+            width: '56px',
+            height: '56px',
+            margin: '0 auto 16px',
+            borderRadius: '50%',
+            background: retail.orangeSoft,
+            border: `2px solid ${retail.orange}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '1.5rem',
+            color: retail.orange,
+            fontWeight: 800,
           }}
           aria-hidden
         >
-          🎉
-        </p>
-        <h1
-          style={{
-            margin: '0 0 12px',
-            fontSize: '1.75rem',
-            fontWeight: 800,
-            color: sf.text,
-            letterSpacing: '-0.03em',
-          }}
-        >
-          Thank you for your order
-        </h1>
-        <p
-          style={{
-            margin: '0 0 28px',
-            fontSize: '1.05rem',
-            color: sf.textMuted,
-            lineHeight: 1.55,
-          }}
-        >
-          We’ve received your order and will process it shortly.
-        </p>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={retail.orange} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
 
         <div
           style={{
-            margin: '0 0 28px',
+            margin: '0 0 24px',
             padding: '16px 20px',
-            background: sf.pageBg,
+            background: sf.white,
             borderRadius: borderRadius,
             border: `1px solid ${sf.border}`,
           }}
@@ -101,9 +89,9 @@ export default function OrderSuccess() {
           <p
             style={{
               margin: 0,
-              fontSize: '1.15rem',
+              fontSize: '1.1rem',
               fontWeight: 800,
-              color: fk.blue,
+              color: retail.orange,
               fontFamily: 'ui-monospace, monospace',
               wordBreak: 'break-all',
             }}
@@ -127,19 +115,20 @@ export default function OrderSuccess() {
             maxWidth: '320px',
             boxSizing: 'border-box',
             padding: '15px 24px',
-            borderRadius: borderRadius,
-            background: btnHover ? CTA_HOVER : CTA,
+            borderRadius: '12px',
+            background: btnHover ? retail.orangeHover : retail.btnGradient,
             color: '#fff',
             fontWeight: 700,
             fontSize: '1rem',
             textDecoration: 'none',
-            transition: `transform ${transition}, background-color ${transition}`,
+            transition: `transform ${transition}, filter ${transition}`,
             transform: btnActive ? 'scale(0.98)' : btnHover ? 'scale(1.02)' : 'scale(1)',
+            boxShadow: '0 4px 16px rgba(230, 81, 0, 0.28)',
           }}
         >
           Continue shopping
         </Link>
       </div>
-    </div>
+    </StorePageShell>
   )
 }

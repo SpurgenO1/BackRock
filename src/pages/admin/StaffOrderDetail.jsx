@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   staffGetOrder,
-  staffPatchOrder,
+  staffPatchOrderStatus,
   staffPatchOrderLine,
 } from '../../api/adminApi.js'
 import { isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
 import { formatRupee } from '../../styles/storeUI.js'
 import { ApiError } from '../../api/http.js'
@@ -33,7 +34,7 @@ export default function StaffOrderDetail() {
   })
 
   const patchOrderMut = useMutation({
-    mutationFn: () => staffPatchOrder(id, { status: orderStatus }),
+    mutationFn: () => staffPatchOrderStatus(id, { status: orderStatus }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['staff-order', id] })
       qc.invalidateQueries({ queryKey: ['staff-orders'] })
@@ -47,7 +48,7 @@ export default function StaffOrderDetail() {
   })
 
   const patchLineMut = useMutation({
-    mutationFn: ({ lineId, body }) => staffPatchOrderLine(id, lineId, body),
+    mutationFn: ({ lineId, body }) => staffPatchOrderLine(lineId, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['staff-order', id] })
       setMsg('Line updated.')
@@ -61,20 +62,55 @@ export default function StaffOrderDetail() {
 
   if (!isApiConfigured()) {
     return (
-      <div>
-        <Link to="/admin/orders">← Staff orders</Link>
-        <p>API not configured.</p>
-      </div>
+      <AdminPageShell
+        title="Order detail"
+        subtitle="Staff order tools require a configured API."
+        breadcrumb={[
+          { to: '/admin', label: 'Admin' },
+          { to: '/admin/orders', label: 'Orders' },
+          { label: 'Detail' },
+        ]}
+      >
+        <p style={{ color: t.muted }}>API not configured.</p>
+        <Link to="/admin/orders" style={{ fontWeight: 700, color: t.accent }}>
+          ← Staff orders
+        </Link>
+      </AdminPageShell>
     )
   }
 
-  if (q.isLoading) return <p>Loading…</p>
+  if (q.isLoading) {
+    return (
+      <AdminPageShell
+        title="Order detail"
+        subtitle="Loading order payload…"
+        breadcrumb={[
+          { to: '/admin', label: 'Admin' },
+          { to: '/admin/orders', label: 'Orders' },
+          { label: '…' },
+        ]}
+      >
+        <p style={{ color: t.muted }}>Loading…</p>
+      </AdminPageShell>
+    )
+  }
+
   if (q.isError || !q.data) {
     return (
-      <div>
-        <Link to="/admin/orders" style={{ fontWeight: 700 }}>← Staff orders</Link>
-        <p style={{ color: '#B91C1C', marginTop: '16px' }}>Order not found or access denied.</p>
-      </div>
+      <AdminPageShell
+        title="Order detail"
+        subtitle="Could not load this order."
+        breadcrumb={[
+          { to: '/admin', label: 'Admin' },
+          { to: '/admin/orders', label: 'Orders' },
+          { label: 'Error' },
+        ]}
+      >
+        <p style={{ color: '#B91C1C' }}>Order not found or access denied.</p>
+        <Link to="/admin/orders" style={{ fontWeight: 700, color: t.accent }}>
+          ← Staff orders
+        </Link>
+      </AdminPageShell>
     )
   }
 
@@ -82,25 +118,34 @@ export default function StaffOrderDetail() {
   const o = /** @type {Record<string, unknown>} */ (order)
   const lines = orderLines(order)
   const oid = o.id ?? o.pk ?? id
+  const refLabel = String(o.order_number ?? o.number ?? oid)
 
   return (
-    <div style={{ maxWidth: '720px' }}>
-      <Link to="/admin/orders" style={{ fontWeight: 700, color: t.muted }}>
-        ← Staff orders
-      </Link>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: '16px' }}>
-        Order {String(o.order_number ?? o.number ?? oid)}
-      </h1>
-
+    <AdminPageShell
+      title={`Order ${refLabel}`}
+      subtitle={`Update status and line fulfillment. Current status: ${String(o.status ?? '—')}.`}
+      breadcrumb={[
+        { to: '/admin', label: 'Admin' },
+        { to: '/admin/orders', label: 'Orders' },
+        { label: `Order ${refLabel}` },
+      ]}
+      actions={
+        <Link to="/admin/orders" style={{ fontWeight: 700, color: t.accent, textDecoration: 'none' }}>
+          ← All orders
+        </Link>
+      }
+    >
+      <div style={{ maxWidth: '720px' }}>
       {msg ? <p style={{ color: '#15803d', fontWeight: 600 }}>{msg}</p> : null}
       {err ? <p style={{ color: '#B91C1C' }}>{err}</p> : null}
 
       <section
         style={{
-          marginTop: '20px',
+          marginTop: '4px',
           padding: '16px',
           border: `1px solid ${t.border}`,
-          background: t.surface,
+          background: t.pageBg,
+          borderRadius: t.radiusSm,
         }}
       >
         <h2 style={{ fontSize: '1rem', marginTop: 0 }}>Order status</h2>
@@ -111,7 +156,7 @@ export default function StaffOrderDetail() {
           <input
             value={orderStatus}
             onChange={(e) => setOrderStatus(e.target.value)}
-            placeholder="New status (e.g. processing)"
+            placeholder="Order status (pending, confirmed, processing, …)"
             style={{
               flex: '1 1 200px',
               padding: '10px 12px',
@@ -150,7 +195,11 @@ export default function StaffOrderDetail() {
           const vc = l.vendor_case ?? l.vendorCase
           const draft =
             linePatches[String(lineId)] ??
-            (l.status != null ? String(l.status) : '')
+            (l.line_fulfillment_status != null
+              ? String(l.line_fulfillment_status)
+              : l.status != null
+                ? String(l.status)
+                : '')
 
           return (
             <li
@@ -159,7 +208,8 @@ export default function StaffOrderDetail() {
                 border: `1px solid ${t.border}`,
                 padding: '14px 16px',
                 marginBottom: '12px',
-                background: t.surface,
+                background: t.pageBg,
+                borderRadius: t.radiusSm,
               }}
             >
               <div style={{ fontWeight: 700 }}>{title}</div>
@@ -189,7 +239,7 @@ export default function StaffOrderDetail() {
                   onChange={(e) =>
                     setLinePatches((prev) => ({ ...prev, [String(lineId)]: e.target.value }))
                   }
-                  placeholder="Line status"
+                  placeholder="line_fulfillment_status (e.g. ready_to_pick)"
                   style={{
                     flex: '1 1 160px',
                     padding: '8px 10px',
@@ -204,7 +254,7 @@ export default function StaffOrderDetail() {
                   onClick={() =>
                     patchLineMut.mutate({
                       lineId,
-                      body: { status: draft.trim() },
+                      body: { line_fulfillment_status: draft.trim() },
                     })
                   }
                   style={{
@@ -225,6 +275,7 @@ export default function StaffOrderDetail() {
       </ul>
 
       {lines.length === 0 ? <p style={{ color: t.muted }}>No lines on this order payload.</p> : null}
-    </div>
+      </div>
+    </AdminPageShell>
   )
 }

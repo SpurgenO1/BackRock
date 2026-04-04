@@ -1,10 +1,23 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import StorePageShell from '../../components/StorePageShell.jsx'
 import { createReview, listReviews } from '../../api/engagementApi.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
-import { fk, sf } from '../../theme/storefront.js'
+import { sf } from '../../theme/storefront.js'
+import { retail } from '../../theme/storePageChrome.js'
+
+const field = {
+  width: '100%',
+  padding: '12px 14px',
+  marginBottom: '12px',
+  boxSizing: 'border-box',
+  fontFamily: 'inherit',
+  borderRadius: '10px',
+  border: `1px solid ${sf.border}`,
+  fontSize: '0.9375rem',
+}
 
 export default function Reviews() {
   const qc = useQueryClient()
@@ -19,12 +32,15 @@ export default function Reviews() {
   })
 
   const mut = useMutation({
-    mutationFn: () =>
-      createReview({
+    mutationFn: () => {
+      const text = body.trim()
+      if (!text) throw new Error('Review comment is required.')
+      return createReview({
         product: Number(productId) || productId,
         rating: Number(rating) || 5,
-        body: body.trim() || undefined,
-      }),
+        body: text,
+      })
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['reviews'] })
       setBody('')
@@ -33,57 +49,52 @@ export default function Reviews() {
 
   if (!isApiConfigured()) {
     return (
-      <div style={{ padding: '40px 20px' }}>
-        <p style={{ color: sf.textMuted }}>Set VITE_API_BASE_URL for reviews.</p>
-        <Link to="/products">← Shop</Link>
-      </div>
+      <StorePageShell title="Reviews" tagline="API required for reviews." maxWidth="narrow">
+        <p style={{ color: sf.textMuted, margin: '0 0 12px' }}>Set VITE_API_BASE_URL for reviews.</p>
+        <Link to="/products" style={{ fontWeight: 700, color: retail.orange }}>
+          ← Shop
+        </Link>
+      </StorePageShell>
     )
   }
 
   const rows = extractList(q.data)
 
   return (
-    <div style={{ padding: '24px 20px 48px', maxWidth: '640px', margin: '0 auto' }}>
-      <h1 className="br-display" style={{ fontSize: '1.75rem', marginTop: 0 }}>Reviews</h1>
-
+    <StorePageShell
+      title="Reviews"
+      tagline="Share feedback on products you've purchased."
+      maxWidth="narrow"
+      breadcrumb={[{ to: '/', label: 'Home' }, { label: 'Reviews' }]}
+    >
       <section
         style={{
           border: `1px solid ${sf.border}`,
-          padding: '18px',
+          padding: '20px',
           marginBottom: '28px',
-          background: sf.white,
+          background: sf.pageBg,
+          borderRadius: '12px',
         }}
       >
-        <h2 style={{ fontSize: '1rem', marginTop: 0 }}>Write a review</h2>
-        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
+        <h2 style={{ fontSize: '1.05rem', marginTop: 0, marginBottom: '16px', fontWeight: 800 }}>Write a review</h2>
+        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '6px', color: sf.textMuted }}>
           Product id
         </label>
-        <input
-          value={productId}
-          onChange={(e) => setProductId(e.target.value)}
-          style={{ width: '100%', padding: '10px', marginBottom: '12px', boxSizing: 'border-box', fontFamily: 'inherit' }}
-        />
-        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
+        <input value={productId} onChange={(e) => setProductId(e.target.value)} style={field} />
+        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '6px', color: sf.textMuted }}>
           Rating
         </label>
-        <select
-          value={rating}
-          onChange={(e) => setRating(e.target.value)}
-          style={{ width: '100%', padding: '10px', marginBottom: '12px', fontFamily: 'inherit' }}
-        >
+        <select value={rating} onChange={(e) => setRating(e.target.value)} style={field}>
           {[5, 4, 3, 2, 1].map((r) => (
-            <option key={r} value={String(r)}>{r} stars</option>
+            <option key={r} value={String(r)}>
+              {r} stars
+            </option>
           ))}
         </select>
-        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '6px' }}>
+        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '6px', color: sf.textMuted }}>
           Comment
         </label>
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          rows={4}
-          style={{ width: '100%', padding: '10px', marginBottom: '12px', boxSizing: 'border-box', fontFamily: 'inherit' }}
-        />
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} style={field} />
         {mut.isError ? (
           <p style={{ color: '#B91C1C', fontSize: '0.85rem' }}>Could not submit. Check product id and auth.</p>
         ) : null}
@@ -92,21 +103,23 @@ export default function Reviews() {
           onClick={() => mut.mutate()}
           disabled={!productId.trim() || mut.isPending}
           style={{
-            padding: '12px 20px',
-            background: fk.orange,
-            color: fk.white,
+            padding: '12px 22px',
+            background: retail.btnGradient,
+            color: '#fff',
             border: 'none',
             fontWeight: 700,
             cursor: mut.isPending ? 'wait' : 'pointer',
             fontFamily: 'inherit',
+            borderRadius: '10px',
+            boxShadow: '0 4px 14px rgba(230, 81, 0, 0.25)',
           }}
         >
           Submit
         </button>
       </section>
 
-      <h2 style={{ fontSize: '1rem' }}>Recent (API list)</h2>
-      {q.isLoading ? <p>Loading…</p> : null}
+      <h2 style={{ fontSize: '1.05rem', fontWeight: 800 }}>Your reviews</h2>
+      {q.isLoading ? <p style={{ color: sf.textMuted }}>Loading…</p> : null}
       {rows.length === 0 && !q.isLoading ? (
         <p style={{ color: sf.textMuted }}>No reviews returned.</p>
       ) : (
@@ -115,16 +128,17 @@ export default function Reviews() {
             <li
               key={String(r.id ?? r.pk)}
               style={{
-                padding: '12px 0',
+                padding: '14px 0',
                 borderBottom: `1px solid ${sf.border}`,
                 fontSize: '0.9rem',
               }}
             >
-              <strong>{String(r.rating ?? '—')}</strong> — {String(r.body ?? r.comment ?? '')}
+              <strong style={{ color: retail.orange }}>{String(r.rating ?? '—')}</strong> —{' '}
+              {String(r.body ?? r.comment ?? '')}
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </StorePageShell>
   )
 }

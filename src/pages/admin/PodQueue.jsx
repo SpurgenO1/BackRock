@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { staffListPrintJobs } from '../../api/adminApi.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
 import { Link } from 'react-router-dom'
 
@@ -12,26 +13,39 @@ export default function PodQueue() {
     enabled: isApiConfigured(),
   })
 
+  const sub = 'Print-on-demand jobs from staff-print-jobs/. Columns follow the API response.'
+
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="POD queue" subtitle={sub}>
         <p style={{ color: t.muted }}>Set VITE_API_BASE_URL to load the POD queue.</p>
-        <Link to="/admin" style={{ fontWeight: 700 }}>← Dashboard</Link>
-      </div>
+        <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
+          ← Dashboard
+        </Link>
+      </AdminPageShell>
     )
   }
 
-  if (q.isLoading) return <p>Loading…</p>
-  if (q.isError) return <p style={{ color: '#B91C1C' }}>Could not load print jobs.</p>
+  if (q.isLoading) {
+    return (
+      <AdminPageShell title="POD queue" subtitle={sub}>
+        <p style={{ color: t.muted }}>Loading…</p>
+      </AdminPageShell>
+    )
+  }
+
+  if (q.isError) {
+    return (
+      <AdminPageShell title="POD queue" subtitle={sub}>
+        <p style={{ color: '#B91C1C' }}>Could not load print jobs.</p>
+      </AdminPageShell>
+    )
+  }
 
   const rows = extractList(q.data)
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0 }}>POD queue</h1>
-      <p style={{ color: t.muted, maxWidth: '40rem' }}>
-        Print-on-demand jobs from <code>staff-print-jobs/</code>. Columns follow the API response.
-      </p>
+    <AdminPageShell title="POD queue" subtitle={sub}>
       {rows.length === 0 ? (
         <p>No jobs in queue.</p>
       ) : (
@@ -46,7 +60,8 @@ export default function PodQueue() {
                   border: `1px solid ${t.border}`,
                   padding: '14px 16px',
                   marginBottom: '10px',
-                  background: t.surface,
+                  background: t.pageBg,
+                  borderRadius: t.radiusSm,
                   fontSize: '0.9rem',
                 }}
               >
@@ -72,6 +87,6 @@ export default function PodQueue() {
           })}
         </ul>
       )}
-    </div>
+    </AdminPageShell>
   )
 }

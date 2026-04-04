@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { staffListVendorCases, staffPatchVendorCase } from '../../api/adminApi.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
 import { ApiError } from '../../api/http.js'
 
@@ -31,26 +32,40 @@ export default function VendorCases() {
     },
   })
 
+  const sub =
+    'Outsourced custom fulfillment from staff-vendor-line-cases/. Status fields depend on your API.'
+
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="Vendor cases" subtitle={sub}>
         <p style={{ color: t.muted }}>Set VITE_API_BASE_URL for vendor / custom line cases.</p>
-        <Link to="/admin" style={{ fontWeight: 700 }}>← Dashboard</Link>
-      </div>
+        <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
+          ← Dashboard
+        </Link>
+      </AdminPageShell>
     )
   }
 
-  if (q.isLoading) return <p>Loading…</p>
-  if (q.isError) return <p style={{ color: '#B91C1C' }}>Could not load vendor cases.</p>
+  if (q.isLoading) {
+    return (
+      <AdminPageShell title="Vendor cases" subtitle={sub}>
+        <p style={{ color: t.muted }}>Loading…</p>
+      </AdminPageShell>
+    )
+  }
+
+  if (q.isError) {
+    return (
+      <AdminPageShell title="Vendor cases" subtitle={sub}>
+        <p style={{ color: '#B91C1C' }}>Could not load vendor cases.</p>
+      </AdminPageShell>
+    )
+  }
 
   const rows = extractList(q.data)
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0 }}>Vendor PO / custom cases</h1>
-      <p style={{ color: t.muted, maxWidth: '42rem' }}>
-        Outsourced custom fulfillment from <code>staff-vendor-line-cases/</code>. Draft → sent → in production → received → fulfilled (field names depend on your API).
-      </p>
+    <AdminPageShell title="Vendor PO / custom cases" subtitle={sub}>
       {msg ? (
         <p style={{ marginTop: '12px', fontSize: '0.9rem', fontWeight: 600, color: t.text }}>
           {msg}
@@ -74,7 +89,8 @@ export default function VendorCases() {
                   border: `1px solid ${t.border}`,
                   padding: '14px 16px',
                   marginBottom: '10px',
-                  background: t.surface,
+                  background: t.pageBg,
+                  borderRadius: t.radiusSm,
                   fontSize: '0.9rem',
                 }}
               >
@@ -133,6 +149,6 @@ export default function VendorCases() {
           })}
         </ul>
       )}
-    </div>
+    </AdminPageShell>
   )
 }

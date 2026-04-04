@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext.jsx'
+import StorePageShell from '../../components/StorePageShell.jsx'
 import { formatRupee, cardShadow, borderRadius, transition } from '../../styles/storeUI.js'
-import { fk, sf } from '../../theme/storefront.js'
+import { sf } from '../../theme/storefront.js'
+import { retail } from '../../theme/storePageChrome.js'
 
-const CTA = fk.orange
-const CTA_HOVER = fk.orangeHover
+const CTA = retail.orange
+const CTA_HOVER = retail.orangeHover
 const GAP = '18px'
 const PAD = '18px'
 
@@ -32,7 +34,7 @@ function EmptyCartCTA() {
           color: sf.text,
         }}
       >
-        Your cart is empty 🛒
+        Your cart is empty
       </p>
       <Link
         to="/products"
@@ -45,11 +47,12 @@ function EmptyCartCTA() {
         onMouseUp={() => setActive(false)}
         style={{
           ...btnBase,
-          background: hover ? CTA_HOVER : CTA,
+          background: hover ? CTA_HOVER : retail.btnGradient,
           color: '#fff',
           textDecoration: 'none',
           display: 'inline-block',
           transform: active ? 'scale(0.97)' : hover ? 'scale(1.02)' : 'scale(1)',
+          boxShadow: '0 4px 16px rgba(230, 81, 0, 0.28)',
         }}
       >
         Go to Products
@@ -74,11 +77,7 @@ function ActionButton({ children, onClick, disabled, variant = 'primary', style 
   const [active, setActive] = useState(false)
 
   const isPrimary = variant === 'primary'
-  const bg = isPrimary
-    ? hover
-      ? CTA_HOVER
-      : CTA
-    : 'transparent'
+  const bg = isPrimary ? (hover ? CTA_HOVER : retail.btnGradient) : 'transparent'
   const color = isPrimary ? '#fff' : sf.text
   const border = isPrimary ? 'none' : `1px solid ${sf.border}`
 
@@ -168,18 +167,9 @@ export default function Cart() {
 
   if (cartLoading) {
     return (
-      <div
-        style={{
-          maxWidth: '920px',
-          margin: '0 auto',
-          padding: '48px 20px',
-          textAlign: 'center',
-          color: sf.textMuted,
-          fontWeight: 600,
-        }}
-      >
-        Loading cart…
-      </div>
+      <StorePageShell title="Your cart" tagline="Loading your items…" maxWidth="narrow">
+        <p style={{ textAlign: 'center', color: sf.textMuted, fontWeight: 600, margin: 0 }}>Loading cart…</p>
+      </StorePageShell>
     )
   }
 
@@ -208,39 +198,20 @@ export default function Cart() {
         }
       `}</style>
 
-      <div
-        style={{
-          maxWidth: '920px',
-          margin: '0 auto',
-          padding: `${PAD} 12px 40px`,
-          boxSizing: 'border-box',
-        }}
-      >
-        <h1
-          style={{
-            margin: '0 0 8px',
-            fontSize: '1.85rem',
-            fontWeight: 700,
-            color: sf.text,
-            letterSpacing: '-0.03em',
-            textAlign: 'center',
-          }}
-        >
-          Your cart
-        </h1>
-        <p
-          style={{
-            margin: '0 0 28px',
-            textAlign: 'center',
-            color: sf.textMuted,
-            fontSize: '0.95rem',
-          }}
-        >
-          {isEmpty
+      <StorePageShell
+        title="Your cart"
+        tagline={
+          isEmpty
             ? 'Add items from the shop to see them here.'
-            : `${totalItems} item${totalItems === 1 ? '' : 's'} in your cart`}
-        </p>
-
+            : `${totalItems} item${totalItems === 1 ? '' : 's'} in your cart`
+        }
+        maxWidth="narrow"
+        breadcrumb={[
+          { to: '/', label: 'Home' },
+          { to: '/products', label: 'Products' },
+          { label: 'Cart' },
+        ]}
+      >
         {isEmpty ? (
           <EmptyCartCTA />
         ) : (
@@ -301,7 +272,7 @@ export default function Cart() {
                           }}
                         >
                           {formatRupee(item.price)} each ·{' '}
-                          <span style={{ color: fk.blue, fontWeight: 700 }}>
+                          <span style={{ color: retail.orange, fontWeight: 700 }}>
                             {formatRupee(lineTotal)}
                           </span>{' '}
                           line total
@@ -426,7 +397,7 @@ export default function Cart() {
             </div>
           </>
         )}
-      </div>
+      </StorePageShell>
     </>
   )
 }

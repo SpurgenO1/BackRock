@@ -3,17 +3,18 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useCart } from '../../context/CartContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
+import StorePageShell from '../../components/StorePageShell.jsx'
 import { formatRupee, cardShadow, borderRadius, transition } from '../../styles/storeUI.js'
-import { fk, sf } from '../../theme/storefront.js'
+import { sf } from '../../theme/storefront.js'
+import { retail } from '../../theme/storePageChrome.js'
 import { isApiConfigured, getDefaultStoreId } from '../../api/config.js'
 import { listAddresses, createAddress } from '../../api/addressesApi.js'
 import { postCheckout } from '../../api/checkoutApi.js'
 import { ApiError } from '../../api/http.js'
 import { extractList } from '../../api/normalize.js'
 
-const CTA = fk.orange
-const CTA_HOVER = fk.orangeHover
-const MAX_WIDTH = '1080px'
+const CTA = retail.orange
+const CTA_HOVER = retail.orangeHover
 
 function generateOrderId() {
   const part = Math.random().toString(36).slice(2, 10).toUpperCase()
@@ -75,8 +76,8 @@ function FormField({
         autoComplete={autoComplete}
         style={{
           ...inputBase,
-          borderColor: error ? '#F87171' : focused ? fk.blue : sf.border,
-          boxShadow: focused ? '0 0 0 3px rgba(40, 116, 240, 0.2)' : 'none',
+          borderColor: error ? '#F87171' : focused ? retail.orange : sf.border,
+          boxShadow: focused ? '0 0 0 3px rgba(230, 81, 0, 0.2)' : 'none',
         }}
       />
       {error ? (
@@ -100,6 +101,11 @@ export default function Checkout() {
   const [phone, setPhone] = useState('')
   const [city, setCity] = useState('')
   const [pincode, setPincode] = useState('')
+  /** Street / line1 — required for API `AddressRequest` when creating an address */
+  const [line1, setLine1] = useState('')
+  /** Region / state — required for API `AddressRequest` */
+  const [region, setRegion] = useState('')
+  const [country, setCountry] = useState('India')
   const [fieldErrors, setFieldErrors] = useState({})
   const [placeHover, setPlaceHover] = useState(false)
   const [placeActive, setPlaceActive] = useState(false)
@@ -136,18 +142,25 @@ export default function Checkout() {
       if (!phone.trim()) next.phone = 'Phone is required'
       if (!city.trim()) next.city = 'City is required'
       if (!pincode.trim()) next.pincode = 'Pincode is required'
+      if (api) {
+        if (!line1.trim()) next.line1 = 'Address line is required'
+        if (!region.trim()) next.region = 'State / region is required'
+      }
     }
     setFieldErrors(next)
     return Object.keys(next).length === 0
-  }, [api, isAuthenticated, selectedAddressId, name, phone, city, pincode])
+  }, [api, isAuthenticated, selectedAddressId, name, phone, city, pincode, line1, region])
 
   const createAddrMut = useMutation({
     mutationFn: () =>
       createAddress({
-        full_name: name.trim(),
-        phone: phone.trim(),
+        recipient_name: name.trim(),
+        line1: line1.trim(),
         city: city.trim(),
+        state: region.trim(),
         postal_code: pincode.trim(),
+        phone: phone.trim() || undefined,
+        country: country.trim() || 'India',
       }),
   })
 
@@ -175,26 +188,27 @@ export default function Checkout() {
     try {
       let shippingAddressId = selectedAddressId ? Number(selectedAddressId) || selectedAddressId : null
 
-      if (isAuthenticated && !shippingAddressId) {
+      if (api && !shippingAddressId) {
         const created = await createAddrMut.mutateAsync()
         shippingAddressId = created?.id ?? created?.pk ?? null
       }
 
-      const body = {
-        store: storeId ?? undefined,
-        shipping_address_id: shippingAddressId ?? undefined,
-        shipping_address:
-          !shippingAddressId
-            ? {
-                full_name: name.trim(),
-                phone: phone.trim(),
-                city: city.trim(),
-                postal_code: pincode.trim(),
-              }
-            : undefined,
-        coupon_code:
-          showCoupon && coupon.trim() ? coupon.trim() : undefined,
+      const storeNum = storeId != null ? Number(storeId) : NaN
+      if (!Number.isFinite(storeNum)) {
+        setCheckoutError('Set VITE_DEFAULT_STORE_ID in your environment for API checkout (CheckoutRequest.store_id).')
+        return
       }
+      if (shippingAddressId == null || shippingAddressId === '') {
+        setCheckoutError('Could not resolve shipping_address_id. Create or select an address.')
+        return
+      }
+
+      /** @type {Record<string, unknown>} */
+      const body = {
+        store_id: storeNum,
+        shipping_address_id: Number(shippingAddressId) || shippingAddressId,
+      }
+      if (showCoupon && coupon.trim()) body.coupon_code = coupon.trim()
 
       const idem =
         typeof crypto !== 'undefined' && crypto.randomUUID
@@ -222,13 +236,8 @@ export default function Checkout() {
     validate,
     clearCart,
     navigate,
-    isAuthenticated,
     selectedAddressId,
     storeId,
-    name,
-    phone,
-    city,
-    pincode,
     coupon,
     showCoupon,
     createAddrMut,
@@ -256,39 +265,16 @@ export default function Checkout() {
   }
 
   return (
-    <div
-      style={{
-        maxWidth: MAX_WIDTH,
-        margin: '0 auto',
-        padding: '20px 18px 48px',
-        boxSizing: 'border-box',
-        opacity: pageOpacity,
-        transition: `opacity ${transition}`,
-      }}
-    >
-      <h1
-        style={{
-          fontSize: '1.85rem',
-          fontWeight: 800,
-          color: sf.text,
-          margin: '0 0 8px',
-          letterSpacing: '-0.03em',
-          textAlign: 'center',
-        }}
+    <div style={{ opacity: pageOpacity, transition: `opacity ${transition}` }}>
+      <StorePageShell
+        title="Checkout"
+        tagline="Review your order and enter delivery details"
+        breadcrumb={[
+          { to: '/', label: 'Home' },
+          { to: '/cart', label: 'Cart' },
+          { label: 'Checkout' },
+        ]}
       >
-        Checkout
-      </h1>
-      <p
-        style={{
-          margin: '0 0 32px',
-          textAlign: 'center',
-          color: sf.textMuted,
-          fontSize: '0.95rem',
-        }}
-      >
-        Review your order and enter delivery details
-      </p>
-
       {isEmpty ? (
         <div
           style={{
@@ -308,26 +294,27 @@ export default function Checkout() {
               color: sf.text,
             }}
           >
-            Your cart is empty 🛒
+            Your cart is empty
           </p>
           <Link
             to="/products"
             style={{
               display: 'inline-block',
-              background: CTA,
+              background: retail.btnGradient,
               color: '#fff',
               fontWeight: 600,
               textDecoration: 'none',
               padding: '14px 28px',
-              borderRadius: '10px',
-              transition: `transform ${transition}, background-color ${transition}`,
+              borderRadius: '12px',
+              transition: `transform ${transition}, filter ${transition}`,
+              boxShadow: '0 4px 16px rgba(230, 81, 0, 0.28)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = CTA_HOVER
+              e.currentTarget.style.filter = 'brightness(1.06)'
               e.currentTarget.style.transform = 'scale(1.02)'
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = CTA
+              e.currentTarget.style.filter = 'none'
               e.currentTarget.style.transform = 'scale(1)'
             }}
           >
@@ -384,7 +371,8 @@ export default function Checkout() {
                   <option value="">Enter new address below</option>
                   {addresses.map((a) => {
                     const aid = a.id ?? a.pk
-                    const label = [a.full_name, a.city].filter(Boolean).join(' · ') || String(aid)
+                    const label =
+                      [a.recipient_name ?? a.full_name, a.city].filter(Boolean).join(' · ') || String(aid)
                     return (
                       <option key={String(aid)} value={String(aid)}>
                         {label}
@@ -426,6 +414,39 @@ export default function Checkout() {
               autoComplete="address-level2"
               required={!(api && isAuthenticated && selectedAddressId)}
             />
+            {api && !(isAuthenticated && selectedAddressId) ? (
+              <>
+                <FormField
+                  id="checkout-line1"
+                  label="Street address"
+                  value={line1}
+                  onChange={setLine1}
+                  error={fieldErrors.line1}
+                  placeholder="Building, street, area"
+                  autoComplete="street-address"
+                  required
+                />
+                <FormField
+                  id="checkout-region"
+                  label="State / region"
+                  value={region}
+                  onChange={setRegion}
+                  error={fieldErrors.region}
+                  placeholder="State"
+                  autoComplete="address-level1"
+                  required
+                />
+                <FormField
+                  id="checkout-country"
+                  label="Country"
+                  value={country}
+                  onChange={setCountry}
+                  placeholder="Country"
+                  autoComplete="country-name"
+                  required={false}
+                />
+              </>
+            ) : null}
             <FormField
               id="checkout-pincode"
               label="Pincode"
@@ -472,7 +493,9 @@ export default function Checkout() {
               }}
             >
               {api
-                ? `API checkout${storeId ? ` · store ${storeId}` : ''}. Idempotency-Key sent per request.`
+                ? `API checkout (CheckoutRequest: store_id, shipping_address_id).${
+                    storeId ? ` Store ${storeId}.` : ''
+                  } Idempotency-Key sent per request.`
                 : 'Demo checkout — payment and carrier integration are not connected.'}
             </p>
           </section>
@@ -556,7 +579,7 @@ export default function Checkout() {
                     <span
                       style={{
                         fontWeight: 700,
-                        color: fk.text,
+                        color: sf.text,
                         fontSize: '0.95rem',
                         whiteSpace: 'nowrap',
                       }}
@@ -619,7 +642,7 @@ export default function Checkout() {
                 style={{
                   fontSize: '1.65rem',
                   fontWeight: 800,
-                  color: fk.text,
+                  color: sf.text,
                   letterSpacing: '-0.02em',
                 }}
               >
@@ -647,7 +670,7 @@ export default function Checkout() {
                 fontWeight: 700,
                 fontFamily: 'inherit',
                 cursor: isEmpty || apiSubmitting ? 'not-allowed' : 'pointer',
-                background: isEmpty || apiSubmitting ? '#94A3B8' : placeHover ? CTA_HOVER : CTA,
+                background: isEmpty || apiSubmitting ? '#94A3B8' : placeHover ? CTA_HOVER : retail.btnGradient,
                 color: '#fff',
                 transition: `transform ${transition}, background-color ${transition}, opacity ${transition}`,
                 transform:
@@ -677,7 +700,7 @@ export default function Checkout() {
                 transition: `color ${transition}`,
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = fk.blue
+                e.currentTarget.style.color = retail.orange
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.color = sf.textMuted
@@ -688,6 +711,7 @@ export default function Checkout() {
           </aside>
         </div>
       )}
+      </StorePageShell>
     </div>
   )
 }

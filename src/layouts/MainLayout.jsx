@@ -1,8 +1,8 @@
 import { Outlet, useLocation, Link } from 'react-router-dom'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreFooter from '../components/StoreFooter.jsx'
-import { colors, gradients } from '../theme/colors.js'
 import { sf } from '../theme/storefront.js'
+import { retail } from '../theme/storePageChrome.js'
 
 const storeMain = {
   padding: '0',
@@ -15,9 +15,9 @@ const storeMain = {
 
 const posShell = {
   minHeight: '100vh',
-  background: gradients.darkPremium,
-  color: colors.textPrimary,
-  padding: '16px 18px 20px',
+  background: `linear-gradient(165deg, #fff7ed 0%, ${sf.pageBg} 48%, #faf5ff 100%)`,
+  color: sf.text,
+  padding: '16px 18px 28px',
   boxSizing: 'border-box',
 }
 
@@ -28,13 +28,15 @@ const posTopBar = {
 }
 
 const posExitLink = {
-  color: colors.textSecondary,
+  color: retail.orange,
   textDecoration: 'none',
   fontSize: '0.875rem',
-  fontWeight: 600,
-  padding: '8px 12px',
+  fontWeight: 700,
+  padding: '10px 16px',
   borderRadius: '10px',
-  border: '1px solid rgba(0, 245, 255, 0.2)',
+  border: `1px solid ${sf.border}`,
+  background: sf.white,
+  boxShadow: sf.shadowCard,
   transition: 'background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease',
 }
 
@@ -45,17 +47,31 @@ export default function MainLayout() {
   if (isPOS) {
     return (
       <div style={posShell}>
-        <div style={posTopBar}>
+        <div style={{ ...posTopBar, gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <Link
+            to="/admin"
+            style={posExitLink}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = retail.orangeSoft
+              e.currentTarget.style.borderColor = retail.orange
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = sf.white
+              e.currentTarget.style.borderColor = sf.border
+            }}
+          >
+            Admin
+          </Link>
           <Link
             to="/"
             style={posExitLink}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = colors.softBlack
-              e.currentTarget.style.color = colors.white
+              e.currentTarget.style.backgroundColor = retail.orangeSoft
+              e.currentTarget.style.borderColor = retail.orange
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent'
-              e.currentTarget.style.color = colors.textSecondary
+              e.currentTarget.style.backgroundColor = sf.white
+              e.currentTarget.style.borderColor = sf.border
             }}
           >
             Exit to store

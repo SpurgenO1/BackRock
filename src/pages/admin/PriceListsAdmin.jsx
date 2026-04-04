@@ -8,6 +8,7 @@ import {
 } from '../../api/adminApi.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminPanel, adminTheme as t } from '../../styles/adminUI.js'
 
 const preJson = {
@@ -40,29 +41,24 @@ export default function PriceListsAdmin() {
     enabled: isApiConfigured(),
   })
 
+  const sub = 'Read-only lists from the commerce API; extend with forms when write endpoints are confirmed.'
+
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="B2B price lists" subtitle={sub}>
         <p style={{ color: t.muted }}>Configure the API to manage B2B pricing.</p>
         <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
           ← Dashboard
         </Link>
-      </div>
+      </AdminPageShell>
     )
   }
 
   const L = (d) => (d ? extractList(d) : [])
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0, color: t.text }}>
-        B2B price lists
-      </h1>
-      <p style={{ color: t.muted }}>
-        Read-only lists from the commerce API; extend with forms when write endpoints are confirmed.
-      </p>
-
-      <section style={{ marginTop: '28px' }}>
+    <AdminPageShell title="B2B price lists" subtitle={sub}>
+      <section style={{ marginTop: '8px' }}>
         <h2 style={{ fontSize: '1rem', color: t.text }}>Price lists</h2>
         {lists.isLoading ? <p style={{ color: t.muted }}>Loading…</p> : lists.isError ? (
           <p style={{ color: t.danger }}>Error</p>
@@ -93,6 +89,6 @@ export default function PriceListsAdmin() {
           <pre style={preJson}>{JSON.stringify(L(b2b.data).slice(0, 20), null, 2)}</pre>
         )}
       </section>
-    </div>
+    </AdminPageShell>
   )
 }

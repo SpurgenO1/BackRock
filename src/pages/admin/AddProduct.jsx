@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { admin, adminTheme as t } from '../../styles/adminUI.js'
-
-const pageTitle = {
-  margin: '0 0 24px',
-  color: t.text,
-  fontWeight: 700,
-  fontSize: '1.5rem',
-  textAlign: 'center',
-  letterSpacing: '-0.02em',
-}
 
 const formShell = {
   maxWidth: '560px',
@@ -86,8 +78,16 @@ export default function AddProduct() {
   }
 
   return (
-    <div>
-      <h1 style={pageTitle}>Add Product</h1>
+    <AdminPageShell
+      title="Add product"
+      subtitle="Create a catalog item (demo save — wire to your API when ready)."
+      breadcrumb={[
+        { to: '/admin', label: 'Admin' },
+        { to: '/admin/products', label: 'Products' },
+        { label: 'Add' },
+      ]}
+      contain={false}
+    >
       <form style={formShell} onSubmit={handleSubmit}>
         <div style={fieldGap}>
           <label htmlFor="product-name" style={label}>
@@ -183,6 +183,6 @@ export default function AddProduct() {
           </Link>
         </div>
       </form>
-    </div>
+    </AdminPageShell>
   )
 }

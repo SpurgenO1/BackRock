@@ -5,6 +5,13 @@ import { sf } from '../theme/storefront.js'
 
 export function getAvailabilityInfo(type) {
   switch (type) {
+    case 'out_of_stock':
+      return {
+        label: 'Out of stock',
+        color: '#B91C1C',
+        background: '#FEF2F2',
+        border: '#FECACA',
+      }
     case 'in_stock':
       return {
         label: 'In stock',

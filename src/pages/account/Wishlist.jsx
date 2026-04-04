@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import StorePageShell from '../../components/StorePageShell.jsx'
 import { listWishlist, removeWishlistItem } from '../../api/engagementApi.js'
 import { extractList } from '../../api/normalize.js'
 import { isApiConfigured } from '../../api/config.js'
-import { fk, sf } from '../../theme/storefront.js'
+import { sf } from '../../theme/storefront.js'
+import { retail } from '../../theme/storePageChrome.js'
 
 export default function Wishlist() {
   const qc = useQueryClient()
@@ -20,23 +22,42 @@ export default function Wishlist() {
 
   if (!isApiConfigured()) {
     return (
-      <div style={{ padding: '40px 20px' }}>
-        <p style={{ color: sf.textMuted }}>Set VITE_API_BASE_URL to use wishlist.</p>
-        <Link to="/products" style={{ fontWeight: 700 }}>← Shop</Link>
-      </div>
+      <StorePageShell title="Wishlist" tagline="Connect the API to save items." maxWidth="narrow">
+        <p style={{ color: sf.textMuted, margin: '0 0 12px' }}>Set VITE_API_BASE_URL to use wishlist.</p>
+        <Link to="/products" style={{ fontWeight: 700, color: retail.orange }}>
+          ← Shop
+        </Link>
+      </StorePageShell>
     )
   }
 
-  if (q.isLoading) return <div style={{ padding: '40px 20px' }}>Loading…</div>
-  if (q.isError) return <div style={{ padding: '40px 20px', color: '#B91C1C' }}>Could not load wishlist.</div>
+  if (q.isLoading) {
+    return (
+      <StorePageShell title="Wishlist" tagline="Loading…" maxWidth="narrow">
+        <p style={{ color: sf.textMuted }}>Loading…</p>
+      </StorePageShell>
+    )
+  }
+
+  if (q.isError) {
+    return (
+      <StorePageShell title="Wishlist" tagline="Error" maxWidth="narrow">
+        <p style={{ color: '#B91C1C' }}>Could not load wishlist.</p>
+      </StorePageShell>
+    )
+  }
 
   const rows = extractList(q.data)
 
   return (
-    <div style={{ padding: '24px 20px 48px', maxWidth: '640px', margin: '0 auto' }}>
-      <h1 className="br-display" style={{ fontSize: '1.75rem', marginTop: 0 }}>Wishlist</h1>
+    <StorePageShell
+      title="Wishlist"
+      tagline={rows.length === 0 ? 'Save products you love from the shop.' : `${rows.length} saved item${rows.length === 1 ? '' : 's'}`}
+      maxWidth="narrow"
+      breadcrumb={[{ to: '/', label: 'Home' }, { label: 'Wishlist' }]}
+    >
       {rows.length === 0 ? (
-        <p style={{ color: sf.textMuted }}>No saved items.</p>
+        <p style={{ color: sf.textMuted, margin: 0 }}>No saved items.</p>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {rows.map((w) => {
@@ -53,11 +74,11 @@ export default function Wishlist() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: '12px',
-                  padding: '14px 0',
+                  padding: '16px 0',
                   borderBottom: `1px solid ${sf.border}`,
                 }}
               >
-                <Link to={href} style={{ fontWeight: 700, color: fk.blue, textDecoration: 'none' }}>
+                <Link to={href} style={{ fontWeight: 700, color: retail.orange, textDecoration: 'none' }}>
                   {String(label)}
                 </Link>
                 <button
@@ -66,10 +87,12 @@ export default function Wishlist() {
                   style={{
                     border: `1px solid ${sf.border}`,
                     background: sf.white,
-                    padding: '8px 12px',
+                    padding: '8px 14px',
+                    borderRadius: '10px',
                     cursor: 'pointer',
                     fontWeight: 700,
                     fontFamily: 'inherit',
+                    fontSize: '0.8125rem',
                   }}
                 >
                   Remove
@@ -79,6 +102,6 @@ export default function Wishlist() {
           })}
         </ul>
       )}
-    </div>
+    </StorePageShell>
   )
 }

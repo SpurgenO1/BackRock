@@ -1,31 +1,28 @@
-import { ApiError, apiRequest, clearTokens, setTokens } from './http.js'
+import { apiRequest, clearTokens, setTokens } from './http.js'
 import { paths } from './paths.js'
 
 /**
- * @param {string} usernameOrEmail
+ * @param {string} email
  * @param {string} password
  * @returns {Promise<import('./types.js').AuthTokens & Record<string, unknown>>}
  */
-export async function obtainToken(usernameOrEmail, password) {
-  const body = { username: usernameOrEmail, password }
-  try {
-    return await apiRequest(paths.authToken, {
-      method: 'POST',
-      body,
-      skipAuth: true,
-      skipCartSession: true,
-    })
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 400) {
-      return apiRequest(paths.authToken, {
-        method: 'POST',
-        body: { email: usernameOrEmail, password },
-        skipAuth: true,
-        skipCartSession: true,
-      })
-    }
-    throw e
-  }
+export async function obtainToken(email, password) {
+  return apiRequest(paths.authToken, {
+    method: 'POST',
+    body: { email, password },
+    skipAuth: true,
+    skipCartSession: true,
+  })
+}
+
+/** @param {Record<string, unknown>} body — RegisterRequest */
+export async function registerAccount(body) {
+  return apiRequest(paths.authRegister, {
+    method: 'POST',
+    body,
+    skipAuth: true,
+    skipCartSession: true,
+  })
 }
 
 /** @returns {Promise<import('./types.js').MeUser | null>} */

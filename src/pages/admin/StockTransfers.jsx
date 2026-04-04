@@ -3,20 +3,37 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   listStockTransfers,
-  patchStockTransfer,
   createStockTransfer,
+  postStockTransferToPicking,
+  postStockTransferToInTransit,
+  postStockTransferToReceiving,
+  postStockTransferComplete,
 } from '../../api/inventoryApi.js'
 import { extractList } from '../../api/normalize.js'
 import { getDefaultStoreId, isApiConfigured } from '../../api/config.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { adminTheme as t } from '../../styles/adminUI.js'
 import { ApiError } from '../../api/http.js'
 
 const FLOW = ['draft', 'picking', 'in_transit', 'receiving', 'completed']
 
-function nextStatus(current) {
+function nextState(current) {
   const i = FLOW.indexOf(String(current || '').toLowerCase())
   if (i < 0 || i >= FLOW.length - 1) return null
   return FLOW[i + 1]
+}
+
+/**
+ * @param {string|number} id
+ * @param {string} target
+ */
+function advanceTransferRequest(id, target) {
+  const t = String(target || '').toLowerCase()
+  if (t === 'picking') return postStockTransferToPicking(id)
+  if (t === 'in_transit') return postStockTransferToInTransit(id)
+  if (t === 'receiving') return postStockTransferToReceiving(id)
+  if (t === 'completed') return postStockTransferComplete(id)
+  return Promise.reject(new Error(`Unknown transition: ${target}`))
 }
 
 export default function StockTransfers() {
@@ -25,6 +42,8 @@ export default function StockTransfers() {
   const [fromStore, setFromStore] = useState(defaultStore != null ? String(defaultStore) : '')
   const [toStore, setToStore] = useState('')
   const [note, setNote] = useState('')
+  const [variantId, setVariantId] = useState('')
+  const [qty, setQty] = useState('1')
   const [msg, setMsg] = useState('')
 
   const q = useQuery({
@@ -34,7 +53,7 @@ export default function StockTransfers() {
   })
 
   const advanceMut = useMutation({
-    mutationFn: ({ id, status }) => patchStockTransfer(id, { status }),
+    mutationFn: ({ id, target }) => advanceTransferRequest(id, target),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['stock-transfers'] })
       setMsg('Transfer updated.')
@@ -45,14 +64,26 @@ export default function StockTransfers() {
   })
 
   const createMut = useMutation({
-    mutationFn: () =>
-      createStockTransfer({
-        from_store: fromStore || undefined,
-        to_store: toStore || undefined,
-        source_store: fromStore || undefined,
-        destination_store: toStore || undefined,
-        notes: note || undefined,
-      }),
+    mutationFn: () => {
+      const from = Number(fromStore)
+      const to = Number(toStore)
+      const v = Number(variantId)
+      const qn = Number(qty)
+      if (!Number.isFinite(from) || !Number.isFinite(to)) {
+        return Promise.reject(new Error('From and to store ids must be numbers.'))
+      }
+      if (!Number.isFinite(v)) {
+        return Promise.reject(new Error('Variant id is required.'))
+      }
+      const line = { variant: v }
+      if (Number.isFinite(qn) && qn >= 0) line.quantity_requested = qn
+      return createStockTransfer({
+        from_store: from,
+        to_store: to,
+        note: note.trim() || undefined,
+        lines: [line],
+      })
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['stock-transfers'] })
       setMsg('Transfer created.')
@@ -63,40 +94,57 @@ export default function StockTransfers() {
     },
   })
 
+  const shellSub =
+    'Workflow: draft → picking → in_transit → receiving → completed (POST actions on each transfer).'
+
   if (!isApiConfigured()) {
     return (
-      <div>
+      <AdminPageShell title="Stock transfers" subtitle={shellSub}>
         <p style={{ color: t.muted }}>API not configured.</p>
-        <Link to="/admin" style={{ fontWeight: 700 }}>← Dashboard</Link>
-      </div>
+        <Link to="/admin" style={{ fontWeight: 700, color: t.accent }}>
+          ← Dashboard
+        </Link>
+      </AdminPageShell>
     )
   }
 
-  if (q.isLoading) return <p>Loading…</p>
+  if (q.isLoading) {
+    return (
+      <AdminPageShell title="Stock transfers" subtitle={shellSub}>
+        <p style={{ color: t.muted }}>Loading…</p>
+      </AdminPageShell>
+    )
+  }
+
   if (q.isError) {
-    return <p style={{ color: '#B91C1C' }}>Could not load stock transfers.</p>
+    return (
+      <AdminPageShell title="Stock transfers" subtitle={shellSub}>
+        <p style={{ color: '#B91C1C' }}>Could not load stock transfers.</p>
+      </AdminPageShell>
+    )
   }
 
   const rows = extractList(q.data)
 
   return (
-    <div>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: 0 }}>Stock transfers</h1>
-      <p style={{ color: t.muted, maxWidth: '42rem' }}>
-        Workflow: draft → picking → in_transit → receiving → completed. Exact enum values may differ on your API; adjust PATCH body if needed.
-      </p>
+    <AdminPageShell title="Stock transfers" subtitle={shellSub}>
       {msg ? <p style={{ fontWeight: 600, marginTop: '12px' }}>{msg}</p> : null}
 
       <section
         style={{
-          marginTop: '24px',
+          marginTop: '8px',
           padding: '16px',
           border: `1px solid ${t.border}`,
-          background: t.surface,
+          background: t.pageBg,
+          borderRadius: t.radiusSm,
           maxWidth: '480px',
         }}
       >
-        <h2 style={{ fontSize: '1rem', marginTop: 0 }}>New transfer (minimal)</h2>
+        <h2 style={{ fontSize: '1rem', marginTop: 0 }}>New transfer</h2>
+        <p style={{ fontSize: '0.8rem', color: t.muted, marginTop: 0 }}>
+          <code>StockTransferCreateRequest</code> requires <code>from_store</code>, <code>to_store</code>, and{' '}
+          <code>lines</code>.
+        </p>
         <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px' }}>
           From store id
         </label>
@@ -111,6 +159,22 @@ export default function StockTransfers() {
         <input
           value={toStore}
           onChange={(e) => setToStore(e.target.value)}
+          style={{ width: '100%', padding: '10px', marginBottom: '12px', fontFamily: 'inherit', boxSizing: 'border-box' }}
+        />
+        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px' }}>
+          Variant id (line)
+        </label>
+        <input
+          value={variantId}
+          onChange={(e) => setVariantId(e.target.value)}
+          style={{ width: '100%', padding: '10px', marginBottom: '12px', fontFamily: 'inherit', boxSizing: 'border-box' }}
+        />
+        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px' }}>
+          Quantity requested
+        </label>
+        <input
+          value={qty}
+          onChange={(e) => setQty(e.target.value)}
           style={{ width: '100%', padding: '10px', marginBottom: '12px', fontFamily: 'inherit', boxSizing: 'border-box' }}
         />
         <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px' }}>
@@ -144,8 +208,8 @@ export default function StockTransfers() {
         {rows.map((row) => {
           const o = /** @type {Record<string, unknown>} */ (row)
           const id = o.id ?? o.pk
-          const st = String(o.status ?? o.state ?? '—')
-          const nxt = nextStatus(st)
+          const st = String(o.state ?? o.status ?? '—')
+          const nxt = nextState(st)
           return (
             <li
               key={String(id)}
@@ -153,7 +217,8 @@ export default function StockTransfers() {
                 border: `1px solid ${t.border}`,
                 padding: '14px 16px',
                 marginBottom: '10px',
-                background: t.surface,
+                background: t.pageBg,
+                borderRadius: t.radiusSm,
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -169,7 +234,7 @@ export default function StockTransfers() {
                 <button
                   type="button"
                   disabled={advanceMut.isPending}
-                  onClick={() => advanceMut.mutate({ id, status: nxt })}
+                  onClick={() => advanceMut.mutate({ id, target: nxt })}
                   style={{
                     padding: '8px 14px',
                     border: `1px solid ${t.accent}`,
@@ -189,6 +254,6 @@ export default function StockTransfers() {
         })}
       </ul>
       {rows.length === 0 ? <p>No transfers.</p> : null}
-    </div>
+    </AdminPageShell>
   )
 }

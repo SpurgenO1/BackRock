@@ -29,9 +29,9 @@ export async function listProducts(params = {}) {
   return apiRequest(`${paths.products}${buildQuery(params)}`, { method: 'GET' })
 }
 
-/** @param {string|number} id */
-export async function getProduct(id) {
-  return apiRequest(`${paths.products}${id}/`, { method: 'GET' })
+/** @param {string|number} slug — product slug (path `/products/{slug}/`) */
+export async function getProduct(slug) {
+  return apiRequest(`${paths.products}${encodeURIComponent(String(slug))}/`, { method: 'GET' })
 }
 
 /** @param {string|number} id */

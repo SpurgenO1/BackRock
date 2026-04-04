@@ -190,7 +190,7 @@ function HomeProductCard({ product, badgeType, rating, reviewLabel, oldPrice, of
           transition: 'background 0.15s',
         }}
       >
-        {added ? '✓ ADDED' : 'ADD TO CART'}
+        {added ? 'IN CART' : 'ADD TO CART'}
       </button>
     </div>
   )

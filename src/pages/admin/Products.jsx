@@ -1,23 +1,7 @@
 import { Link } from 'react-router-dom'
 import { products } from '../../utils/data.js'
+import AdminPageShell from '../../components/AdminPageShell.jsx'
 import { admin, adminTheme as t, typeLabel } from '../../styles/adminUI.js'
-
-const headerRow = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '16px',
-  marginBottom: '24px',
-}
-
-const title = {
-  margin: 0,
-  color: t.text,
-  fontWeight: 700,
-  fontSize: '1.75rem',
-  letterSpacing: '-0.02em',
-}
 
 const addBtn = {
   ...admin.primaryButton,
@@ -107,35 +91,28 @@ function Row({ product, onMouseEnter, onMouseLeave }) {
 
 export default function Products() {
   return (
-    <div>
-      <p style={{ margin: '0 0 16px' }}>
-        <Link
-          to="/admin"
-          style={{
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            color: t.muted,
-            textDecoration: 'none',
-          }}
-        >
-          ← Admin Panel
-        </Link>
-      </p>
-      <div style={headerRow}>
-        <h1 style={title}>Products</h1>
+    <AdminPageShell
+      title="Products"
+      subtitle="Demo catalog rows — swap in API-backed data when ready."
+      breadcrumb={[
+        { to: '/admin', label: 'Admin' },
+        { label: 'Products' },
+      ]}
+      actions={
         <Link
           to="/admin/products/add"
           style={addBtn}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = admin.primaryBlueHover
+            e.currentTarget.style.filter = 'brightness(1.06)'
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = admin.primaryBlue
+            e.currentTarget.style.filter = ''
           }}
         >
-          Add Product
+          Add product
         </Link>
-      </div>
+      }
+    >
       <div style={tableWrap}>
         <table style={table}>
           <thead>
@@ -162,6 +139,6 @@ export default function Products() {
           </tbody>
         </table>
       </div>
-    </div>
+    </AdminPageShell>
   )
 }

@@ -1,7 +1,7 @@
 import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { formatRupee, cardShadow, borderRadiusSm } from '../../styles/storeUI.js'
-import { colors } from '../../theme/colors.js'
+import { formatRupee } from '../../styles/storeUI.js'
+import { pos, posPanel, posHeader, posInputStyle } from '../../styles/posUI.js'
 import { getDefaultStoreId } from '../../api/config.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { extractList } from '../../api/normalize.js'
@@ -19,11 +19,6 @@ import {
 } from '../../api/posApi.js'
 import { listB2bCustomers } from '../../api/adminApi.js'
 import { ApiError } from '../../api/http.js'
-
-const ACCENT = colors.primaryBlue
-const ACCENT_HOVER = colors.primaryBlueHover
-const PANEL_BORDER = colors.borderGray
-const MUTED = colors.textSecondary
 
 function sid(row) {
   const o = /** @type {Record<string, unknown>} */ (row)
@@ -154,34 +149,43 @@ export default function POSApi() {
   }, [variantQ.data])
 
   const b2bRows = extractList(b2bQ.data)
-
-  const panelBase = {
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: colors.softBlack,
-    borderRadius: borderRadiusSm,
-    border: `1px solid ${colors.darkGray}`,
-    overflow: 'hidden',
-    boxShadow: cardShadow,
-  }
-
-  const lightPanel = {
-    ...panelBase,
-    backgroundColor: colors.white,
-    border: `1px solid ${PANEL_BORDER}`,
-  }
+  const inputBase = posInputStyle()
 
   if (bootstrap.isLoading || !sessionId) {
     return (
-      <p style={{ padding: '24px', color: MUTED }}>Starting POS session…</p>
+      <div
+        style={{
+          maxWidth: '480px',
+          margin: '0 auto',
+          padding: '28px 24px',
+          background: pos.white,
+          borderRadius: pos.radius,
+          border: `1px solid ${pos.border}`,
+          boxShadow: pos.shadow,
+          color: pos.muted,
+          textAlign: 'center',
+        }}
+      >
+        Starting POS session…
+      </div>
     )
   }
 
   if (bootstrap.isError) {
     return (
-      <p style={{ padding: '24px', color: '#B91C1C' }}>
+      <div
+        style={{
+          maxWidth: '520px',
+          margin: '0 auto',
+          padding: '24px',
+          background: pos.dangerBg,
+          borderRadius: pos.radius,
+          border: `1px solid #FECACA`,
+          color: pos.danger,
+        }}
+      >
         Could not open a POS session. Check <code>pos-sessions/</code> on the API.
-      </p>
+      </div>
     )
   }
 
@@ -189,9 +193,11 @@ export default function POSApi() {
     <div
       style={{
         display: 'flex',
-        gap: '14px',
+        gap: '18px',
         width: '100%',
-        minHeight: 'calc(100vh - 56px)',
+        maxWidth: '1320px',
+        margin: '0 auto',
+        minHeight: 'calc(100vh - 120px)',
         boxSizing: 'border-box',
         alignItems: 'stretch',
       }}
@@ -205,30 +211,36 @@ export default function POSApi() {
       `}</style>
 
       <section
-        style={{ flex: '0 0 38%', maxWidth: '38%', minWidth: 0, ...panelBase }}
+        style={{ flex: '0 0 38%', maxWidth: '38%', minWidth: 0, ...posPanel() }}
         className="pos-search-col"
       >
-        <div
-          style={{
-            padding: '14px 16px',
-            borderBottom: `1px solid ${colors.darkGray}`,
-            backgroundColor: colors.primaryBlack,
-          }}
-        >
+        <div style={posHeader()}>
           <h2
+            className="br-display"
             style={{
-              margin: '0 0 8px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: MUTED,
-              textTransform: 'uppercase',
+              margin: '0 0 6px',
+              fontSize: 'clamp(1.05rem, 2.2vw, 1.25rem)',
+              fontWeight: 800,
+              color: pos.text,
+              letterSpacing: '-0.02em',
             }}
           >
-            Variant search (API)
+            Variant search
           </h2>
+          <p
+            style={{
+              margin: '0 0 10px',
+              fontSize: '0.65rem',
+              fontWeight: 800,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: pos.muted,
+            }}
+          >
+            API · pos/variant-search
+          </p>
           {isB2B ? (
-            <p style={{ margin: '0 0 8px', fontSize: '0.72rem', color: ACCENT }}>
+            <p style={{ margin: '0 0 10px', fontSize: '0.8rem', fontWeight: 700, color: pos.accent }}>
               B2B — attach customer for list pricing
             </p>
           ) : null}
@@ -239,9 +251,13 @@ export default function POSApi() {
               style={{
                 width: '100%',
                 marginBottom: '10px',
-                padding: '8px',
+                padding: '10px 12px',
                 fontFamily: 'inherit',
-                fontSize: '0.8rem',
+                fontSize: '0.85rem',
+                border: `1px solid ${pos.border}`,
+                borderRadius: pos.radiusSm,
+                background: pos.white,
+                color: pos.text,
               }}
             >
               <option value="">Retail (no B2B customer)</option>
@@ -264,14 +280,17 @@ export default function POSApi() {
               disabled={attachB2B.isPending}
               style={{
                 width: '100%',
-                marginBottom: '10px',
-                padding: '8px',
-                fontWeight: 700,
-                background: ACCENT,
+                marginBottom: '12px',
+                padding: '10px 14px',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                background: pos.gradient,
                 color: '#fff',
                 border: 'none',
+                borderRadius: pos.radiusSm,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
+                boxShadow: pos.shadowCta,
               }}
             >
               Apply B2B customer to session
@@ -284,16 +303,14 @@ export default function POSApi() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search variants"
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: '10px 12px',
-              fontSize: '0.95rem',
-              border: `1px solid ${colors.darkGray}`,
-              borderRadius: borderRadiusSm,
-              outline: 'none',
-              backgroundColor: colors.softBlack,
-              color: colors.white,
+            style={inputBase}
+            onFocus={(e) => {
+              e.target.style.borderColor = pos.accent
+              e.target.style.boxShadow = '0 0 0 3px rgba(230, 81, 0, 0.18)'
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = pos.border
+              e.target.style.boxShadow = 'none'
             }}
           />
         </div>
@@ -301,14 +318,15 @@ export default function POSApi() {
           style={{
             listStyle: 'none',
             margin: 0,
-            padding: '8px',
+            padding: '12px',
             overflowY: 'auto',
             flex: 1,
             maxHeight: 'min(70vh, 560px)',
+            background: pos.listWell,
           }}
         >
           {variantQ.isFetching ? (
-            <li style={{ padding: '16px', color: MUTED, textAlign: 'center' }}>Searching…</li>
+            <li style={{ padding: '16px', color: pos.muted, textAlign: 'center' }}>Searching…</li>
           ) : null}
           {hits.map((v) => (
             <ApiVariantRow
@@ -318,41 +336,51 @@ export default function POSApi() {
             />
           ))}
           {debounced && !variantQ.isFetching && hits.length === 0 ? (
-            <li style={{ padding: '20px', textAlign: 'center', color: MUTED }}>No variants</li>
+            <li style={{ padding: '20px', textAlign: 'center', color: pos.muted }}>No variants</li>
           ) : null}
           {!debounced ? (
-            <li style={{ padding: '20px', textAlign: 'center', color: MUTED }}>
+            <li style={{ padding: '20px', textAlign: 'center', color: pos.muted }}>
               Type to search <code>pos/variant-search/</code>
             </li>
           ) : null}
         </ul>
       </section>
 
-      <section style={{ flex: '1 1 62%', minWidth: 0, ...lightPanel }}>
-        <div
-          style={{
-            padding: '14px 16px',
-            borderBottom: `1px solid ${PANEL_BORDER}`,
-            backgroundColor: colors.bgLight,
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: colors.textPrimary }}>
+      <section style={{ flex: '1 1 62%', minWidth: 0, ...posPanel() }}>
+        <div style={posHeader()}>
+          <h2
+            className="br-display"
+            style={{
+              margin: 0,
+              fontSize: 'clamp(1.05rem, 2.2vw, 1.25rem)',
+              fontWeight: 800,
+              color: pos.text,
+              letterSpacing: '-0.02em',
+            }}
+          >
             Session #{String(sessionId)}
           </h2>
+          <p style={{ margin: '6px 0 0', fontSize: '0.8rem', color: pos.muted }}>
+            Lines sync with the API; checkout posts to the server.
+          </p>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '8px 10px', minHeight: '200px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', minHeight: '200px', background: pos.white }}>
           {lines.length === 0 ? (
             <div
               style={{
-                minHeight: '180px',
+                minHeight: '200px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: MUTED,
+                color: pos.muted,
+                fontSize: '0.95rem',
+                border: `1px dashed ${pos.border}`,
+                borderRadius: pos.radiusSm,
+                background: pos.listWell,
               }}
             >
-              Add lines from search
+              Add lines from search on the left
             </div>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -375,12 +403,16 @@ export default function POSApi() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
-                      padding: '10px 8px',
-                      borderBottom: `1px solid ${PANEL_BORDER}`,
+                      padding: '12px 10px',
+                      marginBottom: '8px',
+                      borderRadius: pos.radiusSm,
+                      border: `1px solid ${pos.border}`,
+                      background: pos.white,
                       flexWrap: 'wrap',
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
                     }}
                   >
-                    <span style={{ flex: '1 1 120px', fontWeight: 600, fontSize: '0.9rem' }}>
+                    <span style={{ flex: '1 1 120px', fontWeight: 700, fontSize: '0.9rem', color: pos.text }}>
                       {name}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -395,7 +427,7 @@ export default function POSApi() {
                       >
                         −
                       </button>
-                      <span style={{ minWidth: '26px', textAlign: 'center', fontWeight: 700 }}>
+                      <span style={{ minWidth: '28px', textAlign: 'center', fontWeight: 800, color: pos.text }}>
                         {qty}
                       </span>
                       <button
@@ -408,10 +440,10 @@ export default function POSApi() {
                     </div>
                     <span
                       style={{
-                        fontWeight: 700,
-                        color: ACCENT,
+                        fontWeight: 800,
+                        color: pos.accent,
                         marginLeft: 'auto',
-                        fontSize: '0.88rem',
+                        fontSize: '0.9rem',
                       }}
                     >
                       {formatRupee(unit * qty)}
@@ -420,12 +452,12 @@ export default function POSApi() {
                       type="button"
                       onClick={() => delMut.mutate(lineId)}
                       style={{
-                        padding: '6px 10px',
+                        padding: '8px 12px',
                         fontSize: '0.72rem',
-                        fontWeight: 600,
-                        color: '#fff',
-                        backgroundColor: '#DC2626',
-                        border: 'none',
+                        fontWeight: 700,
+                        color: pos.danger,
+                        backgroundColor: pos.dangerBg,
+                        border: `1px solid #FECACA`,
                         borderRadius: '8px',
                         cursor: 'pointer',
                         fontFamily: 'inherit',
@@ -442,17 +474,29 @@ export default function POSApi() {
 
         <div
           style={{
-            padding: '14px 16px',
-            borderTop: `1px solid ${PANEL_BORDER}`,
-            backgroundColor: colors.bgLight,
+            padding: '16px 18px',
+            borderTop: `1px solid ${pos.border}`,
+            background: pos.footerWash,
           }}
         >
           {checkoutMsg ? (
-            <p style={{ fontSize: '0.85rem', marginBottom: '10px', fontWeight: 600 }}>{checkoutMsg}</p>
+            <p style={{ fontSize: '0.88rem', marginBottom: '12px', fontWeight: 700, color: pos.text }}>
+              {checkoutMsg}
+            </p>
           ) : null}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontWeight: 600, color: colors.darkGray }}>Total</span>
-            <span style={{ fontSize: '1.45rem', fontWeight: 800, color: ACCENT }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '14px' }}>
+            <span
+              style={{
+                fontWeight: 700,
+                color: pos.muted,
+                fontSize: '0.8rem',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Total
+            </span>
+            <span style={{ fontSize: 'clamp(1.5rem, 3vw, 1.85rem)', fontWeight: 800, color: pos.accent }}>
               {formatRupee(total)}
             </span>
           </div>
@@ -465,15 +509,18 @@ export default function POSApi() {
             }}
             style={{
               width: '100%',
-              padding: '12px 16px',
-              fontSize: '0.95rem',
-              fontWeight: 700,
+              padding: '14px 18px',
+              fontSize: '1rem',
+              fontWeight: 800,
+              letterSpacing: '0.04em',
               color: '#fff',
-              backgroundColor: lines.length === 0 ? '#94A3B8' : ACCENT,
+              background: lines.length === 0 || payMut.isPending ? pos.muted : pos.gradient,
               border: 'none',
-              borderRadius: borderRadiusSm,
-              cursor: lines.length === 0 ? 'not-allowed' : 'pointer',
+              borderRadius: pos.radiusSm,
+              cursor: lines.length === 0 || payMut.isPending ? 'not-allowed' : 'pointer',
               fontFamily: 'inherit',
+              boxShadow: lines.length === 0 || payMut.isPending ? 'none' : pos.shadowCta,
+              opacity: lines.length === 0 ? 0.55 : 1,
             }}
           >
             {payMut.isPending ? 'Processing…' : 'Checkout (API)'}
@@ -485,18 +532,18 @@ export default function POSApi() {
 }
 
 const qtyBtnStyle = {
-  width: '34px',
-  height: '34px',
+  width: '36px',
+  height: '36px',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  border: `1px solid ${colors.borderGray}`,
-  borderRadius: '8px',
-  backgroundColor: colors.white,
+  border: `1px solid ${pos.border}`,
+  borderRadius: '10px',
+  backgroundColor: pos.white,
   cursor: 'pointer',
-  fontSize: '1rem',
-  fontWeight: 700,
-  color: colors.primaryBlue,
+  fontSize: '1.05rem',
+  fontWeight: 800,
+  color: pos.accent,
   fontFamily: 'inherit',
 }
 
@@ -510,18 +557,20 @@ const ApiVariantRow = memo(function ApiVariantRow({ variant, onAdd }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '8px',
-        padding: '8px 10px',
-        marginBottom: '4px',
-        borderRadius: borderRadiusSm,
-        backgroundColor: hover ? 'rgba(37, 99, 235, 0.12)' : colors.primaryBlack,
-        border: `1px solid ${hover ? ACCENT : colors.darkGray}`,
+        gap: '10px',
+        padding: '12px 12px',
+        marginBottom: '8px',
+        borderRadius: pos.radiusSm,
+        backgroundColor: pos.white,
+        border: `1px solid ${hover ? pos.accent : pos.border}`,
+        boxShadow: hover ? '0 4px 14px rgba(230, 81, 0, 0.12)' : '0 1px 2px rgba(0,0,0,0.04)',
+        transition: `border-color ${pos.transition}, box-shadow ${pos.transition}`,
       }}
     >
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 600, color: colors.white, fontSize: '0.88rem' }}>{variant.name}</div>
-        <div style={{ fontSize: '0.8rem', color: MUTED, marginTop: '2px' }}>
-          <span style={{ color: ACCENT, fontWeight: 700 }}>{formatRupee(variant.price)}</span>
+        <div style={{ fontWeight: 700, color: pos.text, fontSize: '0.9rem', lineHeight: 1.35 }}>{variant.name}</div>
+        <div style={{ fontSize: '0.82rem', color: pos.muted, marginTop: '4px' }}>
+          <span style={{ color: pos.accent, fontWeight: 800 }}>{formatRupee(variant.price)}</span>
         </div>
       </div>
       <button
@@ -529,15 +578,18 @@ const ApiVariantRow = memo(function ApiVariantRow({ variant, onAdd }) {
         onClick={onAdd}
         style={{
           flexShrink: 0,
-          padding: '8px 12px',
-          fontWeight: 700,
+          padding: '10px 16px',
+          fontWeight: 800,
           fontSize: '0.75rem',
-          color: colors.white,
-          backgroundColor: ACCENT,
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase',
+          color: '#fff',
+          background: pos.gradient,
           border: 'none',
-          borderRadius: '8px',
+          borderRadius: '10px',
           cursor: 'pointer',
           fontFamily: 'inherit',
+          boxShadow: pos.shadowCta,
         }}
       >
         Add

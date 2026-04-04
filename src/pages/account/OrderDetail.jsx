@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import StorePageShell from '../../components/StorePageShell.jsx'
 import { getOrder } from '../../api/ordersApi.js'
 import { isApiConfigured } from '../../api/config.js'
 import { sf } from '../../theme/storefront.js'
+import { retail } from '../../theme/storePageChrome.js'
 import { formatRupee } from '../../styles/storeUI.js'
 
 function LinePodVendor({ line }) {
@@ -38,74 +40,90 @@ export default function OrderDetail() {
 
   if (!isApiConfigured()) {
     return (
-      <div style={{ padding: '40px 20px' }}>
-        <Link to="/account/orders">← Orders</Link>
-        <p style={{ color: sf.textMuted }}>API not configured.</p>
-      </div>
+      <StorePageShell title="Order detail" tagline="API not configured." maxWidth="narrow">
+        <Link to="/account/orders" style={{ fontWeight: 700, color: retail.orange }}>
+          ← Your orders
+        </Link>
+      </StorePageShell>
     )
   }
 
   if (q.isLoading) {
-    return <div style={{ padding: '40px 20px' }}>Loading…</div>
+    return (
+      <StorePageShell title="Order detail" tagline="Loading…" maxWidth="narrow">
+        <p style={{ color: sf.textMuted }}>Loading…</p>
+      </StorePageShell>
+    )
   }
 
   if (q.isError || !q.data) {
     return (
-      <div style={{ padding: '40px 20px', color: '#B91C1C' }}>
-        Order not found.
+      <StorePageShell title="Order not found" tagline="We couldn't load this order." maxWidth="narrow">
+        <p style={{ color: '#B91C1C' }}>Order not found.</p>
         <div style={{ marginTop: '16px' }}>
-          <Link to="/account/orders">← Back</Link>
+          <Link to="/account/orders" style={{ fontWeight: 700, color: retail.orange }}>
+            ← Back to orders
+          </Link>
         </div>
-      </div>
+      </StorePageShell>
     )
   }
 
   const o = q.data
   const lines = o.lines ?? o.order_lines ?? o.items ?? []
+  const ref = String(o.order_number ?? o.number ?? o.id)
 
   return (
-    <div style={{ padding: '24px 20px 48px', maxWidth: '720px', margin: '0 auto' }}>
-      <Link to="/account/orders" style={{ fontWeight: 700, color: sf.textMuted }}>
-        ← Your orders
-      </Link>
-      <h1 className="br-display" style={{ fontSize: '1.65rem', marginTop: '16px' }}>
-        Order {String(o.order_number ?? o.number ?? o.id)}
-      </h1>
-      {o.status ? (
-        <p style={{ color: sf.textMuted, fontWeight: 600 }}>Status: {String(o.status)}</p>
-      ) : null}
+    <StorePageShell
+      title={`Order ${ref}`}
+      tagline={o.status ? `Status: ${String(o.status)}` : 'Line items and totals'}
+      maxWidth="narrow"
+      breadcrumb={[
+        { to: '/', label: 'Home' },
+        { to: '/account/orders', label: 'Your orders' },
+        { label: ref },
+      ]}
+    >
+      <p style={{ margin: '0 0 20px' }}>
+        <Link to="/account/orders" style={{ fontWeight: 700, color: retail.orange, textDecoration: 'none' }}>
+          ← Your orders
+        </Link>
+      </p>
 
-      <ul style={{ listStyle: 'none', margin: '24px 0 0', padding: 0 }}>
-        {Array.isArray(lines) && lines.map((line, i) => (
-          <li
-            key={line.id ?? i}
-            style={{
-              border: `1px solid ${sf.border}`,
-              padding: '14px 16px',
-              marginBottom: '10px',
-              background: sf.white,
-            }}
-          >
-            <div style={{ fontWeight: 700 }}>{String(line.title ?? line.name ?? `Line ${i + 1}`)}</div>
-            <div style={{ fontSize: '0.9rem', color: sf.textMuted, marginTop: '6px' }}>
-              Qty {line.quantity ?? 1}
-              {line.unit_price != null || line.price != null ? (
-                <>
-                  {' · '}
-                  {formatRupee(Number(line.unit_price ?? line.price ?? 0))}
-                </>
-              ) : null}
-            </div>
-            <LinePodVendor line={line} />
-          </li>
-        ))}
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {Array.isArray(lines) &&
+          lines.map((line, i) => (
+            <li
+              key={line.id ?? i}
+              style={{
+                border: `1px solid ${sf.border}`,
+                padding: '16px 18px',
+                marginBottom: '12px',
+                background: sf.white,
+                borderRadius: '12px',
+                boxShadow: sf.shadowCard,
+              }}
+            >
+              <div style={{ fontWeight: 700 }}>{String(line.title ?? line.name ?? `Line ${i + 1}`)}</div>
+              <div style={{ fontSize: '0.9rem', color: sf.textMuted, marginTop: '6px' }}>
+                Qty {line.quantity ?? 1}
+                {line.unit_price != null || line.price != null ? (
+                  <>
+                    {' · '}
+                    {formatRupee(Number(line.unit_price ?? line.price ?? 0))}
+                  </>
+                ) : null}
+              </div>
+              <LinePodVendor line={line} />
+            </li>
+          ))}
       </ul>
 
       {o.total != null || o.grand_total != null ? (
-        <p style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '20px' }}>
+        <p style={{ fontSize: '1.35rem', fontWeight: 800, marginTop: '24px', color: sf.text }}>
           Total {formatRupee(Number(o.total ?? o.grand_total ?? 0))}
         </p>
       ) : null}
-    </div>
+    </StorePageShell>
   )
 }

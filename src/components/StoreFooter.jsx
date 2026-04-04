@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { fonts } from '../theme/monochrome.js'
 import { fk } from '../theme/storefront.js'
 
@@ -39,23 +39,6 @@ const linkStyle = {
   fontWeight: 500,
 }
 
-const trustGrid = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-  gap: '16px',
-  marginTop: '28px',
-  paddingTop: '28px',
-  borderTop: '1px solid rgba(255,255,255,0.22)',
-}
-
-const trustItem = {
-  textAlign: 'center',
-  padding: '14px 10px',
-  border: '1px solid rgba(255,255,255,0.2)',
-  background: 'rgba(255,255,255,0.08)',
-  borderRadius: '4px',
-}
-
 const office = {
   marginTop: '28px',
   paddingTop: '24px',
@@ -84,9 +67,6 @@ function Col({ title, children }) {
 }
 
 export default function StoreFooter() {
-  const { pathname } = useLocation()
-  const hideTrustOnHome = pathname === '/'
-
   return (
     <footer
       style={{
@@ -187,33 +167,7 @@ export default function StoreFooter() {
           </Col>
         </div>
 
-        {!hideTrustOnHome ? (
-          <div style={trustGrid}>
-            {[
-              { icon: '🚚', title: 'Free Shipping', sub: 'On orders over ₹999' },
-              { icon: '↩️', title: '7-Day Return', sub: 'Hassle-free exchanges' },
-              { icon: '🔒', title: 'Secure Checkout', sub: 'Payments protected' },
-              { icon: '⭐', title: 'Top Quality', sub: 'Premium materials' },
-            ].map((t) => (
-              <div key={t.title} style={trustItem}>
-                <div style={{ fontSize: '1.4rem', marginBottom: '6px' }} aria-hidden>
-                  {t.icon}
-                </div>
-                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: fk.white }}>{t.title}</div>
-                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.75)', marginTop: '4px' }}>
-                  {t.sub}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        <div
-          style={{
-            ...office,
-            ...(hideTrustOnHome ? { marginTop: '24px', paddingTop: '24px' } : {}),
-          }}
-        >
+        <div style={office}>
           <strong style={{ color: fk.white, display: 'block', marginBottom: '8px', fontSize: '0.875rem' }}>
             REGISTERED OFFICE ADDRESS:
           </strong>

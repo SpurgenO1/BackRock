@@ -7,134 +7,549 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
       rel="stylesheet"
     />
     <title>BackRoar — Premium mobile covers &amp; cases</title>
+    <link rel="preload" href="/br-company-logo.jpeg" as="image" />
     <style>
+      :root {
+        --bw-bg: #f7f7f7;
+        --bw-bg-top: #fafafa;
+        --bw-paper: #ffffff;
+        --bw-ink: #0a0a0a;
+        --bw-ink-soft: #171717;
+        --bw-muted: #525252;
+        --bw-line: #0a0a0a;
+        --bw-hairline: #d4d4d4;
+        --bw-fill: #e5e5e5;
+        --bw-fill-deep: #d4d4d4;
+        --gold-spark: #ffd54a;
+        --gold-core: #fff8e1;
+        --gold-deep: #c9a227;
+      }
+
+      html.br-splash-active,
+      html.br-splash-active body {
+        overflow: hidden;
+      }
+
       #br-splash {
         position: fixed;
         inset: 0;
-        z-index: 99999;
-        background: #0b0b0b;
-        transition: background-color 0.75s ease, opacity 0.45s ease, visibility 0.45s ease;
-        overflow: hidden;
+        z-index: 2147483000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background:
+          radial-gradient(ellipse 90% 70% at 50% 0%, rgba(0, 0, 0, 0.04), transparent 55%),
+          radial-gradient(ellipse 60% 50% at 100% 100%, rgba(0, 0, 0, 0.03), transparent 50%),
+          linear-gradient(180deg, var(--bw-bg-top) 0%, var(--bw-bg) 45%, var(--bw-paper) 100%);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        transition:
+          opacity 0.55s cubic-bezier(0.33, 1, 0.68, 1),
+          transform 0.55s cubic-bezier(0.33, 1, 0.68, 1),
+          clip-path 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        clip-path: inset(0 0 0 0 round 0);
       }
-      #br-splash.br-splash--light {
-        background: #fafafa;
-      }
+
       #br-splash.br-splash--exiting {
         opacity: 0;
+        transform: scale(1.04);
+        clip-path: inset(0 0 100% 0 round 0 0 32px 32px);
         pointer-events: none;
       }
-      #br-splash.br-splash--done {
+
+      #br-splash.br-splash--gone {
         display: none !important;
       }
-      #br-splash #br-lion-canvas {
+
+      .br-splash__blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(0.5px);
+        pointer-events: none;
+      }
+
+      .br-splash__blob--1 {
+        width: min(420px, 90vw);
+        height: min(420px, 90vw);
+        left: -18%;
+        top: -12%;
+        background: radial-gradient(circle, rgba(0, 0, 0, 0.045) 0%, transparent 62%);
+        animation: br-blob-drift 8s ease-in-out infinite;
+      }
+
+      .br-splash__blob--2 {
+        width: min(320px, 70vw);
+        height: min(320px, 70vw);
+        right: -14%;
+        bottom: 8%;
+        background: radial-gradient(circle, rgba(0, 0, 0, 0.035) 0%, transparent 65%);
+        animation: br-blob-drift 9s ease-in-out infinite reverse;
+      }
+
+      .br-splash__blob--3 {
+        width: 180px;
+        height: 180px;
+        left: 50%;
+        top: 38%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, rgba(0, 0, 0, 0.06) 0%, transparent 70%);
+        animation: br-blob-pulse 4s ease-in-out infinite;
+      }
+
+      .br-splash__gridlines {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.22;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 0%, transparent 72%);
+      }
+
+      .br-splash__sprinkle {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        pointer-events: none;
+        opacity: 0.55;
+        animation: br-sprinkle 2.8s ease-in-out infinite;
+      }
+
+      .br-splash__sprinkle--p1 {
+        left: 12%;
+        top: 22%;
+        background: var(--bw-ink);
+        opacity: 0.2;
+        transform: rotate(12deg);
+        animation-delay: 0s;
+      }
+      .br-splash__sprinkle--p2 {
+        right: 14%;
+        top: 28%;
+        background: var(--bw-muted);
+        opacity: 0.35;
+        transform: rotate(-8deg);
+        animation-delay: 0.4s;
+      }
+      .br-splash__sprinkle--p3 {
+        left: 18%;
+        bottom: 26%;
+        background: var(--bw-ink);
+        opacity: 0.18;
+        transform: rotate(25deg);
+        animation-delay: 0.8s;
+      }
+      .br-splash__sprinkle--p4 {
+        right: 20%;
+        bottom: 22%;
+        background: #a3a3a3;
+        opacity: 0.45;
+        transform: rotate(-18deg);
+        animation-delay: 1.1s;
+      }
+      .br-splash__sprinkle--p5 {
+        left: 42%;
+        top: 12%;
+        background: var(--bw-ink);
+        opacity: 0.15;
+        width: 5px;
+        height: 9px;
+        animation-delay: 0.2s;
+      }
+
+      .br-splash__inner {
+        position: relative;
+        z-index: 2;
+        width: min(440px, 92vw);
+        text-align: center;
+      }
+
+      .br-splash__art {
+        margin: 0 auto 20px;
+        animation: br-art-wiggle 2.8s ease-in-out infinite;
+      }
+
+      .br-splash__logo-stage {
+        position: relative;
+        width: min(200px, 48vw);
+        margin: 0 auto;
+        overflow: visible;
+      }
+
+      /* Canvas spark field — see /br-splash-sparks.js */
+      .br-splash__logo-sparks {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 160%;
+        aspect-ratio: 1;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .br-splash__logo-sparks canvas {
         display: block;
         width: 100%;
         height: 100%;
       }
-      #br-splash-fallback {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-      }
-      #br-splash-fallback img {
-        width: min(140px, 28vw);
-        height: auto;
+
+      .br-splash__logo-frame {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        aspect-ratio: 1;
         border-radius: 50%;
-        object-fit: cover;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-        opacity: 0;
-        transform: scale(0.88);
-        transition:
-          opacity 0.6s cubic-bezier(0.19, 1, 0.22, 1),
-          transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+        background: var(--bw-paper);
+        border: 1px solid var(--bw-hairline);
+        box-shadow:
+          0 16px 48px rgba(0, 0, 0, 0.09),
+          0 0 0 1px rgba(255, 255, 255, 0.8) inset,
+          0 0 28px rgba(201, 162, 39, 0.12);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
       }
-      #br-splash-fallback.br-splash-fallback--active img {
-        opacity: 1;
-        transform: scale(1);
-        animation: br-splash-pulse 1.2s ease-in-out infinite;
+
+      .br-splash__logo-frame::before {
+        content: '';
+        position: absolute;
+        inset: -45%;
+        z-index: 2;
+        background: linear-gradient(
+          118deg,
+          transparent 40%,
+          rgba(255, 213, 74, 0.15) 47%,
+          rgba(255, 248, 220, 0.75) 49.5%,
+          rgba(255, 215, 0, 0.55) 50.5%,
+          rgba(201, 162, 39, 0.2) 53%,
+          transparent 60%
+        );
+        animation: br-logo-gold-sheen 3.6s ease-in-out infinite;
+        animation-delay: 0.45s;
+        pointer-events: none;
+        mix-blend-mode: soft-light;
       }
-      @keyframes br-splash-pulse {
+
+      .br-splash__logo-frame::after {
+        content: '';
+        position: absolute;
+        inset: -40%;
+        z-index: 3;
+        background: linear-gradient(
+          115deg,
+          transparent 42%,
+          rgba(255, 255, 255, 0.55) 48%,
+          rgba(255, 255, 255, 0.2) 52%,
+          transparent 58%
+        );
+        animation: br-logo-sheen 3.2s ease-in-out infinite;
+        pointer-events: none;
+        mix-blend-mode: overlay;
+      }
+
+      .br-splash__logo-img {
+        position: relative;
+        z-index: 1;
+        width: 82%;
+        height: 82%;
+        object-fit: contain;
+        display: block;
+      }
+
+      @keyframes br-logo-gold-sheen {
         0%,
         100% {
-          transform: scale(1);
+          transform: translateX(-40%) translateY(5%) rotate(-6deg);
+          opacity: 0;
+        }
+        12% {
+          opacity: 1;
+        }
+        48% {
+          transform: translateX(38%) translateY(-4%) rotate(-6deg);
+          opacity: 1;
+        }
+        58%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes br-logo-sheen {
+        0%,
+        100% {
+          transform: translateX(-35%) rotate(0deg);
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        45% {
+          transform: translateX(35%) rotate(0deg);
+          opacity: 1;
+        }
+        60%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .br-splash__logo {
+        margin: 0 0 10px;
+        font-family: 'Montserrat', 'DM Sans', system-ui, sans-serif;
+        font-size: clamp(1.65rem, 6.5vw, 2.15rem);
+        font-weight: 800;
+        letter-spacing: 0.28em;
+        line-height: 1.05;
+        color: var(--bw-ink);
+        text-transform: uppercase;
+        text-indent: 0.28em;
+      }
+
+      .br-splash__logo span {
+        font-weight: 700;
+        letter-spacing: 0.32em;
+      }
+
+      .br-splash__ribbon {
+        display: inline-block;
+        margin: 0 0 20px;
+        padding: 8px 20px;
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: clamp(0.72rem, 2.6vw, 0.8rem);
+        font-style: normal;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--bw-muted);
+        background: var(--bw-paper);
+        border: 1px solid var(--bw-hairline);
+        border-radius: 2px;
+        box-shadow: none;
+      }
+
+      .br-splash__quip {
+        min-height: 1.5em;
+        margin: 0 0 22px;
+        font-size: clamp(0.88rem, 3.1vw, 0.98rem);
+        font-weight: 500;
+        color: var(--bw-muted);
+        letter-spacing: 0.04em;
+      }
+
+      .br-splash__bar-wrap {
+        max-width: 260px;
+        margin: 0 auto;
+        padding: 4px;
+        border-radius: 0;
+        background: var(--bw-paper);
+        border: 1px solid var(--bw-line);
+        box-shadow: none;
+      }
+
+      .br-splash__bar {
+        height: 3px;
+        border-radius: 0;
+        overflow: hidden;
+        background: var(--bw-fill);
+      }
+
+      .br-splash__bar-fill {
+        height: 100%;
+        width: 38%;
+        border-radius: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--bw-ink),
+          var(--bw-ink) 4px,
+          #ffffff 4px,
+          #ffffff 8px
+        );
+        background-size: 11.31px 11.31px;
+        animation: br-bar-slide 1s linear infinite;
+        box-shadow: none;
+      }
+
+      .br-splash__marquee {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 0;
+        overflow: hidden;
+        background: var(--bw-ink);
+        color: var(--bw-paper);
+        font-family: 'DM Sans', system-ui, sans-serif;
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        border-top: 1px solid var(--bw-hairline);
+      }
+
+      .br-splash__marquee-track {
+        display: flex;
+        width: max-content;
+        animation: br-marquee 22s linear infinite;
+      }
+
+      .br-splash__marquee-track span {
+        flex-shrink: 0;
+        padding: 0 2.5rem;
+      }
+
+      @keyframes br-blob-drift {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
         }
         50% {
-          transform: scale(1.04);
+          transform: translate(12px, 18px) scale(1.03);
         }
       }
-      #br-splash-text {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) scale(1.05);
-        font-family: 'DM Sans', system-ui, sans-serif;
-        font-size: clamp(2rem, 7vw, 4.5rem);
-        font-weight: 800;
-        letter-spacing: 0.2em;
-        text-indent: 0.2em;
+
+      @keyframes br-blob-pulse {
+        0%,
+        100% {
+          opacity: 0.7;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.08);
+        }
+      }
+
+      @keyframes br-sprinkle {
+        0%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.5;
+        }
+        50% {
+          transform: translateY(-10px);
+          opacity: 0.9;
+        }
+      }
+
+      @keyframes br-art-wiggle {
+        0%,
+        100% {
+          transform: rotate(-1deg) translateY(0);
+        }
+        50% {
+          transform: rotate(1deg) translateY(-5px);
+        }
+      }
+
+      @keyframes br-bar-slide {
+        0% {
+          transform: translateX(-65%);
+        }
+        100% {
+          transform: translateX(165%);
+        }
+      }
+
+      @keyframes br-marquee {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      #br-splash.br-splash--reduced .br-splash__blob--1,
+      #br-splash.br-splash--reduced .br-splash__blob--2,
+      #br-splash.br-splash--reduced .br-splash__blob--3,
+      #br-splash.br-splash--reduced .br-splash__sprinkle {
+        animation: none !important;
+      }
+
+      #br-splash.br-splash--reduced .br-splash__logo-frame::before,
+      #br-splash.br-splash--reduced .br-splash__logo-frame::after {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+
+      #br-splash.br-splash--reduced .br-splash__logo-sparks {
+        display: none !important;
+      }
+
+      #br-splash.br-splash--reduced .br-splash__art,
+      #br-splash.br-splash--reduced .br-splash__bar-fill,
+      #br-splash.br-splash--reduced .br-splash__marquee-track {
+        animation: none !important;
+      }
+
+      #br-splash.br-splash--reduced .br-splash__bar-fill {
+        transform: translateX(35%);
+        width: 45%;
+      }
+
+      #br-splash.br-splash--reduced.br-splash--exiting {
+        clip-path: inset(0 0 0 0 round 0);
+        transform: none;
         opacity: 0;
-        filter: blur(16px);
-        transition:
-          opacity 0.9s cubic-bezier(0.19, 1, 0.22, 1),
-          filter 0.9s cubic-bezier(0.19, 1, 0.22, 1),
-          letter-spacing 1s cubic-bezier(0.19, 1, 0.22, 1),
-          transform 1s cubic-bezier(0.19, 1, 0.22, 1),
-          color 0.5s ease;
-        pointer-events: none;
-        mix-blend-mode: difference;
-        color: #fff;
-        text-align: center;
-        white-space: nowrap;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      #br-splash.br-splash--light #br-splash-text {
-        mix-blend-mode: normal;
-        color: #18181b;
-      }
-      #br-splash-text.visible {
-        opacity: 1;
-        filter: blur(0);
-        letter-spacing: 0.12em;
-        transform: translate(-50%, -50%) scale(1);
-      }
-      #br-splash-tagline {
-        font-size: clamp(0.65rem, 2vw, 0.8rem);
-        font-weight: 500;
-        letter-spacing: 0.35em;
-        text-transform: uppercase;
-        margin-top: 0.75rem;
-        opacity: 0;
-        transform: translateY(8px);
-        transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1) 0.15s;
-      }
-      #br-splash-text.visible #br-splash-tagline {
-        opacity: 0.72;
-        transform: translateY(0);
       }
     </style>
   </head>
   <body>
-    <div id="br-splash" aria-busy="true" aria-label="Loading">
-      <canvas id="br-lion-canvas" width="300" height="300" aria-hidden="true"></canvas>
-      <div id="br-splash-fallback" hidden>
-        <img src="/lion-run/fallback-logo.jpeg" width="280" height="280" alt="" decoding="async" />
+    <div id="br-splash" aria-busy="true" aria-label="Loading BackRoar">
+      <div class="br-splash__gridlines" aria-hidden="true"></div>
+      <div class="br-splash__blob br-splash__blob--1" aria-hidden="true"></div>
+      <div class="br-splash__blob br-splash__blob--2" aria-hidden="true"></div>
+      <div class="br-splash__blob br-splash__blob--3" aria-hidden="true"></div>
+      <span class="br-splash__sprinkle br-splash__sprinkle--p1" aria-hidden="true"></span>
+      <span class="br-splash__sprinkle br-splash__sprinkle--p2" aria-hidden="true"></span>
+      <span class="br-splash__sprinkle br-splash__sprinkle--p3" aria-hidden="true"></span>
+      <span class="br-splash__sprinkle br-splash__sprinkle--p4" aria-hidden="true"></span>
+      <span class="br-splash__sprinkle br-splash__sprinkle--p5" aria-hidden="true"></span>
+
+      <div class="br-splash__inner">
+        <div class="br-splash__art" aria-hidden="true">
+          <div class="br-splash__logo-stage">
+            <div class="br-splash__logo-sparks" id="br-splash-sparks-stage" aria-hidden="true">
+              <canvas id="br-splash-sparks" width="300" height="300"></canvas>
+            </div>
+            <div class="br-splash__logo-frame">
+              <img
+                class="br-splash__logo-img"
+                src="/br-company-logo.jpeg"
+                width="256"
+                height="256"
+                alt=""
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
+          </div>
+        </div>
+        <h1 class="br-splash__logo">Back<span>Roar</span></h1>
+        <p class="br-splash__ribbon">Premium mobile covers &amp; cases</p>
+        <p id="br-splash-quip" class="br-splash__quip">Loading BackRoar…</p>
+        <div class="br-splash__bar-wrap" aria-hidden="true">
+          <div class="br-splash__bar">
+            <div class="br-splash__bar-fill"></div>
+          </div>
+        </div>
       </div>
-      <div id="br-splash-text">
-        BACKROAR
-        <span id="br-splash-tagline">Premium covers &amp; cases</span>
+
+      <div class="br-splash__marquee" aria-hidden="true">
+        <div class="br-splash__marquee-track">
+          <span>BackRoar · Premium mobile covers &amp; cases · Secure shopping · </span>
+          <span>BackRoar · Premium mobile covers &amp; cases · Secure shopping · </span>
+        </div>
       </div>
     </div>
     <div id="root"></div>
-    <script src="/br-lion-loader.js"></script>
+    <script src="/br-store-loader.js"></script>
+    <script src="/br-splash-sparks.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

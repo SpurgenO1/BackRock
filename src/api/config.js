@@ -19,3 +19,11 @@ export function getDefaultStoreId() {
   const n = Number(v)
   return Number.isFinite(n) ? n : String(v)
 }
+
+/**
+ * Send cookies (e.g. `sessionid` cookieAuth) on cross-origin API calls.
+ * Set `VITE_API_WITH_CREDENTIALS=true` when the API uses session auth from another origin.
+ */
+export function getFetchCredentials() {
+  return import.meta.env.VITE_API_WITH_CREDENTIALS === 'true' ? 'include' : undefined
+}
